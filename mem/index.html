@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="description" content="Memory Encoding Model: a brain encoding model that also sees the images shown before the current one. The whole cortex becomes largely predictable, and the model won the Algonauts 2023 challenge.">
+  <meta name="keywords" content="Memory Encoding Model, Algonauts 2023, Brain Encoding Model, Natural Scenes Dataset, fMRI, Memory, DINOv2">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Memory Encoding Model</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🧠</text></svg>">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/index.js"></script>
+</head>
+<body>
+
+<!-- Section menu, always on top -->
+<nav id="toc-nav" class="toc-navbar">
+  <div class="toc-container">
+    <ul class="toc-menu">
+      <li><a href="#" class="toc-link"><i class="fas fa-home"></i>Overview</a></li>
+      <li><a href="#ceiling" class="toc-link"><i class="fas fa-volume-mute"></i>Noise ceiling</a></li>
+      <li><a href="#inputs" class="toc-link"><i class="fas fa-sign-in-alt"></i>Inputs</a></li>
+      <li><a href="#blanks" class="toc-link"><i class="fas fa-exclamation-triangle"></i>Blanks</a></li>
+      <li><a href="#model" class="toc-link"><i class="fas fa-project-diagram"></i>Model</a></li>
+      <li><a href="#takeaway" class="toc-link"><i class="fas fa-flag-checkered"></i>Takeaway</a></li>
+    </ul>
+  </div>
+</nav>
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Memory Encoding Model</h1>
+          <div class="publication-tagline">Brain is not ViT.</div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://huzeyann.github.io" target="_blank">Huzheng Yang</a> · </span>
+            <span class="author-block">
+              <a href="https://www.med.upenn.edu/apps/faculty/index.php/g275/p10656" target="_blank">James Gee</a>* · </span>
+            <span class="author-block">
+              <a href="https://www.cis.upenn.edu/~jshi" target="_blank">Jianbo Shi</a>*
+            </span>
+          </div>
+
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">University of Pennsylvania</span>
+          </div>
+          <div class="publication-note">*: co-advise</div>
+          <div class="is-size-5 publication-venue" style="margin-top: 0.5rem;">Algonauts 2023 challenge winner</div>
+
+          <div class="column has-text-centered">
+            <div class="publication-links">
+              <span class="link-block">
+                <a href="https://arxiv.org/abs/2308.01175" class="external-link button is-normal is-rounded is-dark" target="_blank">
+                  <span class="icon"><i class="fas fa-file-pdf"></i></span>
+                  <span>Paper</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://github.com/huzeyann/MemoryEncodingModel" class="external-link button is-normal is-rounded is-dark" target="_blank">
+                  <span class="icon"><i class="fab fa-github"></i></span>
+                  <span>Code</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://www.youtube.com/live/9Xh55mcWJeE?si=aCdlPM1MnBaainIF&amp;t=3343" class="external-link button is-normal is-rounded is-dark" target="_blank">
+                  <span class="icon"><i class="fab fa-youtube"></i></span>
+                  <span>Talk</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://penno365-my.sharepoint.com/:p:/g/personal/huze_upenn_edu/EcuvlCSxjSBDk719Q_Dxc7ABNUebclx8wIUKAg2VGKwNXQ?e=a0oMma"
+                   class="external-link button is-normal is-rounded is-dark" target="_blank">
+                  <span class="icon"><i class="fas fa-file-powerpoint"></i></span>
+                  <span>Slides</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="https://huggingface.co/huzey/brain-synthesizer" class="external-link button is-normal is-rounded is-dark" target="_blank">
+                  <span class="icon"><i class="fas fa-cube"></i></span>
+                  <span>Model</span>
+                </a>
+              </span>
+              <span class="link-block">
+                <a href="http://algonautsproject.com/2023/challenge.html" class="external-link button is-normal is-rounded is-dark" target="_blank">
+                  <span class="icon"><i class="fas fa-trophy"></i></span>
+                  <span>Leaderboard</span>
+                </a>
+              </span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- 1. Opening -->
+<section id="teaser" class="blog-section" style="padding-top: 0.5rem;">
+  <div class="blog-prose">
+    <h2>The brain does not respond only to the image in front of it</h2>
+    <p class="blog-lead">
+      A brain encoding model predicts how the brain responds to an image.
+      Almost every such model, ours included until 2023, assumes the response is caused only by the image on the screen right now.
+      That works for the visual cortex and fails almost everywhere else.
+    </p>
+    <p>
+      In the Natural Scenes Dataset, people see a new photo every 4 seconds and press a button to say whether they have seen it before.
+      So we also gave our model the 32 photos shown before the current one, the last two minutes, and the button presses.
+    </p>
+    <p>
+      <strong>With that input, auditory, motor and frontal areas become predictable too.
+      The model won the Algonauts 2023 challenge: 66.8 for a single model and 70.8 with an ensemble, ahead of 63.5 for second place.</strong>
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="map-trio">
+      <div>
+        <div class="panel-label">Noise ceiling<small>what repeats with the same photo</small></div>
+        <img src="./static/images/map_noise_ceiling.jpg" alt="Flat map of the whole cortex, both hemispheres side by side. Red is concentrated in the middle, where the visual cortex is. The rest is nearly white.">
+      </div>
+      <div>
+        <div class="panel-label">Current photo only<small>the usual encoding model</small></div>
+        <img src="./static/images/map_baseline.jpg" alt="The same flat map for a model that sees only the current photo. It looks like the noise ceiling: red in the middle, nearly white elsewhere.">
+      </div>
+      <div class="is-ours">
+        <div class="panel-label">Memory Encoding Model<small>plus the past 32 photos and button presses</small></div>
+        <img src="./static/images/map_mem.jpg" alt="The same flat map for the Memory Encoding Model. Light red covers almost the whole cortex, and the middle is darker red.">
+      </div>
+    </div>
+    <figcaption>
+      <strong>How well each point of the cortex is predicted.</strong>
+      Each map is the whole cortex of subject 1, unfolded flat, with the visual cortex in the middle.
+      Red means a higher correlation between predicted and measured responses on single trials;
+      for the noise ceiling, the highest a model could reach if only the current photo mattered.
+    </figcaption>
+  </figure>
+</section>
+
+<!-- 2. Noise ceiling -->
+<section id="ceiling" class="blog-section">
+  <div class="blog-prose">
+    <h2>The noise ceiling counted memory as noise</h2>
+    <p>
+      Brain datasets come with a noise ceiling, an estimate of how well any model could do.
+      It is measured by showing the same photo several times and checking how much of the response repeats.
+      Outside the visual cortex it is close to zero, which suggested there was nothing there to predict.
+    </p>
+    <p>
+      But the ceiling treats everything that does not repeat with the photo as noise, including whatever the brain carries over from earlier photos.
+      Our model reaches a correlation of 0.14 to 0.18 in auditory, motor and frontal areas, where the ceiling is near zero.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-medium">
+    <div class="map-labeled">
+      <img src="./static/images/map_difference.jpg" alt="Flat map of the whole cortex in shades of blue. Blue is strongest in motor and auditory areas and weakest in the middle around V1." loading="lazy">
+      <span class="map-tag" style="left: 25.2%; top: 27.3%;">Motor</span>
+      <span class="map-tag" style="left: 35.2%; top: 46.1%;">Auditory</span>
+      <span class="map-tag" style="left: 46.8%; top: 48%;">V1</span>
+      <span class="map-tag" style="left: 46.8%; top: 65.8%;">V1</span>
+    </div>
+    <figcaption>
+      <strong>Where the past photos and button presses help.</strong>
+      The current-photo-only score minus the Memory Encoding Model score, so blue means the full model predicts better.
+      The primary visual cortex (V1) changes least.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      In the primary visual cortex the extra inputs add little, and there the noise ceiling is still a fair measure of data quality.
+    </p>
+    <details class="blog-details">
+      <summary>Denoising removes part of this signal</summary>
+      <p>
+        NSD provides several versions of the per-trial responses.
+        The denoised one (beta3) treats signal unrelated to the current photo as noise and removes it, so its noise ceiling is higher.
+        With the current photo alone it is indeed easier to predict. With the past photos added, the version without that step (beta2) is easier:
+      </p>
+      <div class="blog-table-wrap">
+        <table class="table is-narrow">
+          <thead>
+            <tr><th>Whole-brain correlation</th><th>Current photo only</th><th>Plus 32 past photos</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Denoised (beta3)</td><td>0.079</td><td>0.174</td></tr>
+            <tr><td>Not denoised (beta2)</td><td>0.055</td><td>0.237</td></tr>
+          </tbody>
+          <caption>Single-trial Pearson correlation, from Table 5 of the paper.</caption>
+        </table>
+      </div>
+    </details>
+  </div>
+</section>
+
+<!-- 3. Inputs -->
+<section id="inputs" class="blog-section">
+  <div class="blog-prose">
+    <h2>The past photos matter most</h2>
+    <p>
+      Besides the past photos, the experiment records what the subject did: the button press, the reaction time,
+      whether and when the photo was seen before, and the time since the session began.
+      We added these to the model and watched the challenge score climb.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="score-chart" role="img" aria-label="Challenge score as inputs are added. Current photo only: 58.8. Plus button presses and other task records: 62.7. Plus the 32 photos before it: 66.8. Ensemble of models: 70.8. A dashed line marks second place at 63.5.">
+      <div class="score-row score-head-row">
+        <div class="score-label"></div>
+        <div class="score-head"><span class="score-ref">2nd place 63.5</span></div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">Current photo only</div>
+        <div class="score-track"><span class="score-dot" style="--to: 58.8"></span><span class="score-value" style="--to: 58.8">58.8</span></div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">+ button presses and task records</div>
+        <div class="score-track"><span class="score-step" style="--from: 58.8; --to: 62.7"></span><span class="score-dot" style="--to: 62.7"></span><span class="score-value" style="--to: 62.7">62.7</span></div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">+ the 32 photos before it</div>
+        <div class="score-track"><span class="score-step" style="--from: 62.7; --to: 66.8"></span><span class="score-dot" style="--to: 66.8"></span><span class="score-value" style="--to: 66.8">66.8</span></div>
+      </div>
+      <div class="score-row">
+        <div class="score-label">+ an ensemble of models</div>
+        <div class="score-track"><span class="score-step" style="--from: 66.8; --to: 70.8"></span><span class="score-dot" style="--to: 70.8"></span><span class="score-value" style="--to: 70.8">70.8</span></div>
+      </div>
+      <div class="score-row score-axis-row">
+        <div class="score-label"></div>
+        <div class="score-axis">
+          <span style="left: 0%;">55</span><span style="left: 25%;">60</span><span style="left: 50%;">65</span><span style="left: 75%;">70</span><span style="left: 100%;">75</span>
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>Challenge score as inputs are added.</strong>
+      Each row adds to the one above. The dashed line is the second-place team.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      Dropping the past photos from the full model costs about 4 points, dropping the button presses about 2,
+      and time in the session adds little once the rest is in.
+      Even with the current photo alone, our ensemble scores 61.4, which would have placed third.
+    </p>
+    <details class="blog-details">
+      <summary>All the scores</summary>
+      <div class="blog-table-wrap">
+        <table class="table is-narrow">
+          <thead>
+            <tr><th>Model</th><th>Score</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Current photo only</td><td>58.8</td></tr>
+            <tr><td>Current photo + task records</td><td>62.7</td></tr>
+            <tr><td>Full model (+ 32 past photos)</td><td>66.8</td></tr>
+            <tr><td>Full model without button presses and reaction times</td><td>64.9</td></tr>
+            <tr><td>Full model without time in the session</td><td>66.1</td></tr>
+            <tr><td>Full model without the seen-before records</td><td>67.0</td></tr>
+            <tr><td>Ensemble, full model</td><td>70.8</td></tr>
+            <tr><td>Ensemble, current photo only</td><td>61.4</td></tr>
+          </tbody>
+          <caption>
+            Public challenge score, which varies by about ±1 between random seeds.
+            The single models are distilled from the best ensemble. From Tables 2 and 4 of the paper.
+          </caption>
+        </table>
+      </div>
+      <p>
+        Button presses need care because people answer differently.
+        Subject 1 tries to answer correctly, while subject 8 answers "seen before" for most photos.
+        Later sessions also contain more repeated photos than early ones.
+        We normalize the button presses within each subject and each session.
+      </p>
+    </details>
+  </div>
+</section>
+
+<!-- 4. Blanks and preprocessing -->
+<section id="blanks" class="blog-section">
+  <div class="blog-prose">
+    <h2>Careful: part of the signal comes from the schedule and the preprocessing</h2>
+    <p>
+      To see which past photo matters, we trained one model per offset: its only input is the photo shown <em>n</em> trials before the current one, or after it.
+      In the visual cortex the score peaks at the current photo, with small bumps 7 and 16 trials back.
+      In the paper we read these bumps as the brain replaying memories at a regular period.
+    </p>
+    <details class="blog-details">
+      <summary>The replay idea from the paper</summary>
+      <figure class="blog-figure">
+        <img src="./static/images/replay_hypothesis.jpg" alt="Diagram. On the left, a photo of flowers and a photo of a house are combined into a flower-house image, which is stored in a row of memory slots. On the right, a brain with arrows between visual areas, a purple area for working memory, and the hippocampus in orange." loading="lazy">
+        <figcaption>The hypothesis in the paper: the hippocampus brings back an earlier photo, the cortex mixes it with the current one, and the mix is stored again.</figcaption>
+      </figure>
+      <p>
+        We proposed that the hippocampus replays earlier photos at a regular period, perhaps to stretch working memory,
+        and the response in the tail of the hippocampus seemed to follow the same period.
+        The tests below took away the main evidence for the period.
+      </p>
+    </details>
+    <p>
+      After the challenge we tested the period, and it did not hold.
+      NSD shows a blank screen instead of a photo every 8 to 14 trials.
+      If we replace every photo with the same green square and keep only where the blanks were, the bumps stay.
+      If we replace the blanks with photos instead, the bumps vanish.
+      The period comes from the blanks in the schedule, not from what the photos showed.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-plot">
+    <div class="blog-stack">
+      <div class="blog-stack-item">
+        <div class="panel-label">The past photos as shown: bumps at 7 and 16 trials back</div>
+        <div class="blog-scroll">
+          <img src="./static/images/shift_all.jpg" alt="Line plot of model score against the offset of the input photo, from 60 trials before to 60 trials after the current one. A sharp peak at offset 0 and small bumps marked at offsets minus 7 and minus 16." loading="lazy">
+        </div>
+      </div>
+      <div class="blog-stack-item">
+        <div class="panel-label">Photos replaced by one green square, blanks kept: the bumps stay</div>
+        <div class="blog-scroll">
+          <img src="./static/images/shift_blank_only.jpg" alt="The same plot when every photo is replaced by the same image and only the blanks remain. The peak at offset 0 is gone, marked r = 0, but the small bumps at minus 7 and minus 16 remain." loading="lazy">
+        </div>
+      </div>
+      <div class="blog-stack-item">
+        <div class="panel-label">Blanks replaced by photos: the bumps vanish, and the next photo predicts</div>
+        <div class="blog-scroll">
+          <img src="./static/images/shift_no_blank.jpg" alt="The same plot when the blanks are replaced by photos. The line is flat apart from the peak at offset 0 and a smaller peak marked at offset plus 1." loading="lazy">
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>One model per offset, visual cortex of subject 1.</strong>
+      The x-axis is the offset of the single input photo: 0 is the current photo, negative is earlier, positive is later.
+      The y-axis is the prediction score.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The last test turned up something stranger: the next photo, which the subject has not seen yet, predicts the current response.
+      The brain cannot respond to the future, so this comes from preprocessing.
+      A trial lasts 4 seconds, but the blood-flow response it causes lasts more than 16, and the step that turns the scan into one number per trial
+      ties neighbouring trials together. Adding the next photo as input pushes the challenge score to 72.5, which says more about the data than about the brain.
+    </p>
+    <details class="blog-details">
+      <summary>Why the next photo can predict the current response</summary>
+      <figure class="blog-figure">
+        <img src="./static/images/glm_overlap.jpg" alt="A row of seven photos with arrows down to two rows of brains. In the BOLD row, arrows between neighbouring brains point forward only. In the GLM beta row, arrows point both forward and backward. On the right: Issue: HRF longer than 16 seconds, trial 4 seconds." loading="lazy">
+        <figcaption>Top row: the measured signal (BOLD) carries each response forward in time. Bottom row: the per-trial estimates (GLM betas) tie each trial to both neighbours.</figcaption>
+      </figure>
+      <p>
+        The responses to neighbouring trials overlap in the scan.
+        A general linear model (GLM) splits the signal into one number per trial.
+        When it gives more of the signal to one trial, it must give less to its neighbour,
+        so the estimates of neighbouring trials depend on each other in both directions.
+      </p>
+    </details>
+    <p>
+      The past photos still carry real information.
+      Hiding their content and keeping only the blanks drops the whole-brain score from 0.19 to 0.09, while replacing the blanks only drops it to 0.17.
+      How much of what remains is memory and how much is the same overlap, we have not separated.
+      <strong>If you model NSD, watch the blanks, the time in the session and the preprocessing.</strong>
+    </p>
+  </div>
+</section>
+
+<!-- 5. The model -->
+<section id="model" class="blog-section">
+  <div class="blog-prose">
+    <h2>The model</h2>
+    <p>
+      The model starts as a standard encoding model: a pretrained DINOv2 ViT-B, fine-tuned with LoRA, and a linear readout for each voxel, a point of the cortex.
+      The extra inputs join before the readout.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-medium">
+    <div class="model-flow" role="img" aria-label="Diagram of the model. Three inputs in columns. The current photo goes through DINOv2 with LoRA, then RetinaMapper and LayerSelector, where each voxel picks one image position and one mix of layers. Button presses and task records go through an MLP and also adjust the ViT through adaptive layer norm. The 32 past photos go through the frozen ViT, are tagged with how long ago they were shown, and are compressed into one vector. All three join in a linear readout for each voxel.">
+      <div class="model-columns">
+        <div class="model-col">
+          <div class="model-input">Current photo</div>
+          <div class="model-arrow">↓</div>
+          <div class="model-box"><strong>DINOv2 ViT-B + LoRA</strong>RetinaMapper and LayerSelector: each voxel reads one image position and its own mix of layers</div>
+        </div>
+        <div class="model-col">
+          <div class="model-input">Button presses, task records</div>
+          <div class="model-arrow">↓</div>
+          <div class="model-box"><strong>MLP</strong>also adjusts the ViT through adaptive layer norm</div>
+        </div>
+        <div class="model-col">
+          <div class="model-input">32 past photos</div>
+          <div class="model-arrow">↓</div>
+          <div class="model-box"><strong>Frozen ViT</strong>each photo tagged with how long ago it was shown, all compressed into one vector</div>
+        </div>
+      </div>
+      <div class="model-arrow">↓</div>
+      <div class="model-join"><strong>Linear readout for each voxel</strong> → predicted response</div>
+    </div>
+    <figcaption><strong>The Memory Encoding Model.</strong> Only the left column is a standard encoding model.</figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      Two modules borrow from how the visual cortex is organized.
+      <strong>RetinaMapper</strong> lets each voxel read the feature map at one point of the image.
+      The point is a learned function of the voxel's 3D position on the cortex, so neighbouring voxels read neighbouring points.
+      Trained only to predict responses, it lays the early visual cortex over the image like the retinotopic map that neuroscience has measured.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-medium">
+    <img src="./static/images/retinamapper.jpg" alt="Flat map of the cortex, mostly gray. In the middle, the early visual cortex is colored: magenta and red on the left hemisphere, blue and green on the right. On the right, a color square: green top left, red top right, blue bottom left, magenta bottom right." loading="lazy">
+    <figcaption>
+      <strong>The image position each voxel reads, learned without any retinotopy labels.</strong>
+      Colors follow the square on the right, which stands for the image.
+      The left hemisphere reads the right half of the image and the right hemisphere the left half, as in the real brain.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      <strong>LayerSelector</strong> lets each voxel mix four ViT layers, with weights that are also a function of its position.
+      Mostly, early visual regions settle on shallower layers than the regions beyond them.
+      <a href="https://huzeyann.github.io/BrainDecodesDeepNets/" target="_blank">Brain Decodes Deep Nets</a>
+      later turned this idea into a way to ask what each layer of a network does.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <video class="autoplay-video" autoplay loop muted playsinline controls preload="metadata" poster="./static/images/poster_training.jpg" aria-label="Training animation. Left: a cloud of dots on a gray grid spreads out from the center to cover the grid. Right: the visual cortex of subject 1 with region labels, its colors changing during training until the middle is red, the band beside it green, and the outer regions magenta and blue.">
+      <source src="./static/videos/retina_layer_training.mp4" type="video/mp4">
+    </video>
+    <figcaption>
+      <strong>Both modules during training, subject 1.</strong>
+      Left: each dot is a voxel, placed at the image position RetinaMapper gives it.
+      Right: the visual cortex, colored by the layer each voxel relies on most.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <details class="blog-details">
+      <summary>The formulas</summary>
+      <p>
+        With <em>p<sub>i</sub></em> the 3D position of voxel <em>i</em> and PE a sinusoidal position encoding,
+        RetinaMapper gives an image position and LayerSelector gives weights over the four layers:
+      </p>
+      <p class="blog-formula"><em>u<sub>i</sub></em> = tanh(MLP(PE(<em>p<sub>i</sub></em>))), &nbsp; <em>η<sub>i</sub></em> = softmax(MLP(PE(<em>p<sub>i</sub></em>)))</p>
+      <p>
+        Each layer's feature map <em>M<sub>j</sub></em> is sampled at <em>u<sub>i</sub></em> by bilinear interpolation, added to a pooled global feature, and weighted by <em>η<sub>ij</sub></em>:
+      </p>
+      <p class="blog-formula"><em>h<sub>i</sub></em> = Σ<sub><em>j</em></sub> <em>η<sub>ij</sub></em> (sample(<em>M<sub>j</sub></em>, <em>u<sub>i</sub></em>) + pool(<em>M<sub>j</sub></em>)), &nbsp; <em>y<sub>i</sub></em> = <em>w<sub>i</sub></em> · <em>h<sub>i</sub></em> + <em>b<sub>i</sub></em></p>
+      <p>
+        An entropy penalty on <em>η</em> keeps the choice from collapsing early in training.
+        In the full model, the vectors from the task records and the past photos are joined to <em>h<sub>i</sub></em> before the readout.
+      </p>
+    </details>
+    <details class="blog-details">
+      <summary>Does each module help?</summary>
+      <div class="blog-table-wrap">
+        <table class="table is-narrow">
+          <thead>
+            <tr><th>Correlation</th><th>Primary visual</th><th>Visual</th><th>Auditory</th><th>Frontal</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>Full model</td><td>0.300</td><td>0.344</td><td>0.188</td><td>0.248</td></tr>
+            <tr><td>Without RetinaMapper</td><td>0.243</td><td>0.318</td><td>0.191</td><td>0.256</td></tr>
+            <tr><td>Without LayerSelector</td><td>0.287</td><td>0.333</td><td>0.184</td><td>0.242</td></tr>
+          </tbody>
+          <caption>
+            Single-trial correlation by region, ±0.005 between random seeds, from Table 3 of the paper.
+            Both modules help in the visual cortex, RetinaMapper most in the primary visual cortex. Neither helps elsewhere.
+          </caption>
+        </table>
+      </div>
+    </details>
+    <details class="blog-details">
+      <summary>Training: the random-region ensemble</summary>
+      <p>
+        The usual recipe trains one model per brain region and joins them into a whole brain.
+        We found that early visual regions do better in a model of their own, while high-level regions do better when trained together with others.
+        Instead of searching for the best grouping, we cut the cortex into random regions ten times, train a set of region models for each cut,
+        and average the ten whole-brain predictions.
+      </p>
+      <p>
+        The ensemble scores 70.8. One whole-brain model trained from scratch scores 63.5, and one distilled from the ensemble 66.8.
+      </p>
+    </details>
+  </div>
+</section>
+
+<!-- Takeaway -->
+<section id="takeaway" class="blog-section blog-takeaway">
+  <div class="blog-prose">
+    <h2>Takeaway</h2>
+    <p>
+      An encoding model that sees only the current photo misses much of what the brain does during a task.
+      Giving it the past photos and the button presses made the whole cortex largely predictable and won Algonauts 2023.
+      Part of the extra signal comes from the experiment's schedule and from preprocessing, so the inputs need checking as carefully as the model.
+    </p>
+    <p>
+      This encoding model is the starting point of a line of work that uses the brain to interpret vision models.
+      <a href="https://huzeyann.github.io/BrainDecodesDeepNets/" target="_blank">Brain Decodes Deep Nets</a> builds on it to map the layers of a network,
+      and <a href="https://huzeyann.github.io/AlignedCut/" target="_blank">AlignedCut</a> goes down to hidden units.
+    </p>
+    <p>
+      The <a href="https://github.com/huzeyann/MemoryEncodingModel" target="_blank">code</a> trains a 63-point model in 12 hours on one RTX 4090,
+      and a <a href="https://huggingface.co/huzey/brain-synthesizer" target="_blank">pretrained model</a> is on Hugging Face.
+      Our <a href="https://www.youtube.com/live/9Xh55mcWJeE?si=aCdlPM1MnBaainIF&amp;t=3343" target="_blank">talk</a> from the Algonauts 2023 session is on YouTube.
+    </p>
+  </div>
+</section>
+
+<section class="section" id="BibTeX">
+  <div class="container is-max-desktop content">
+    <h2 class="title">BibTeX</h2>
+    <pre><code>@article{yang_memory_2023,
+  title={Memory Encoding Model},
+  author={Yang, Huzheng and Gee, James and Shi, Jianbo},
+  year={2023},
+  journal={arXiv preprint arXiv:2308.01175},
+}
+</code></pre>
+  </div>
+</section>
+
+</body>
+</html>
