@@ -4,11 +4,11 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta name="color-scheme" content="light dark">
-<meta name="description" content="MLP Cache: a post-hoc cache that stores small local approximations of a frozen Transformer MLP in host memory and looks them up instead of running the MLP again.">
+<meta name="description" content="MLP Cache gives a Transformer a memory: work it has done before is looked up, and only what is new is computed. The model is not retrained.">
 <link rel="canonical" href="https://huzeyann.github.io/mlp-cache.html">
 <meta property="og:type" content="website">
 <meta property="og:title" content="MLP Cache: A Post-Hoc Memory-Compute Trade-off for Transformer Inference">
-<meta property="og:description" content="Don't run the MLP again. Look it up. A post-hoc cache that stores small local approximations of a frozen Transformer MLP in host memory.">
+<meta property="og:description" content="Don't compute it again. Look it up. MLP Cache lets a Transformer look up work it has done before, without retraining.">
 <meta property="og:url" content="https://huzeyann.github.io/mlp-cache.html">
 <meta property="og:image" content="https://huzeyann.github.io/mlp-cache-assets/fig1.webp">
 <meta name="twitter:card" content="summary_large_image">
@@ -18,6 +18,8 @@
 <link href="https://fonts.googleapis.com/css?family=Google+Sans:400,500,700|Noto+Sans:400,400i,600,700|Castoro" rel="stylesheet">
 
 <style>
+  /* Layout: a 760px reading column, with figures breaking out to 900px.
+     Orange always means "looked up from the cache", blue always means "computed by the MLP". */
   :root {
     --bg: #ffffff;
     --text: #444444;
@@ -40,9 +42,16 @@
     --miss: #257de0;
     --density: #e3e5e8;
     --rule-strong: #b5b5b5;
+    /* photo plates stay white in both themes, so their inks are fixed */
+    --plate: #ffffff;
+    --plate-ink: #222222;
+    --plate-rule: #2b2b2b;
+    --plate-hit: rgba(201, 80, 15, .22);
+    --plate-miss: rgba(37, 125, 224, .22);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
+      color-scheme: dark;
       --bg: #111315;
       --text: #c4c8cd;
       --strong: #f2f3f5;
@@ -59,14 +68,15 @@
       --surface: #171a1d;
       --shadow-lg: 0 4px 20px rgba(0, 0, 0, .5);
       --shadow: 0 2px 10px rgba(0, 0, 0, .4);
-      --hit: #f58a4c;
-      --hit-soft: rgba(245, 138, 76, .16);
+      --hit: #e87c3a;
+      --hit-soft: rgba(232, 124, 58, .16);
       --miss: #338ced;
       --density: #2a2e33;
       --rule-strong: #555b62;
     }
   }
   :root[data-theme="dark"] {
+    color-scheme: dark;
     --bg: #111315;
     --text: #c4c8cd;
     --strong: #f2f3f5;
@@ -83,8 +93,8 @@
     --surface: #171a1d;
     --shadow-lg: 0 4px 20px rgba(0, 0, 0, .5);
     --shadow: 0 2px 10px rgba(0, 0, 0, .4);
-    --hit: #f58a4c;
-    --hit-soft: rgba(245, 138, 76, .16);
+    --hit: #e87c3a;
+    --hit-soft: rgba(232, 124, 58, .16);
     --miss: #338ced;
     --density: #2a2e33;
     --rule-strong: #555b62;
@@ -101,20 +111,25 @@
     line-height: 1.6;
     -webkit-font-smoothing: antialiased;
   }
+  body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 10; background: var(--bg); }
   img, video { max-width: 100%; height: auto; display: block; }
   a { color: var(--link); text-decoration: none; }
   a:hover { text-decoration: underline; }
+  a:focus-visible, summary:focus-visible, button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
   strong { color: var(--strong); font-weight: 600; }
   svg.ic { width: 1em; height: 1em; flex: none; fill: none; stroke: currentColor; stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
 
   /* ---------- top table of contents ---------- */
   .toc {
-    position: sticky; top: 0; z-index: 20;
+    position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
     background: var(--nav-bg);
     -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px);
     border-bottom: 1px solid var(--line);
   }
-  .toc-inner { display: flex; gap: 2px; padding: 8px 16px; overflow-x: auto; scrollbar-width: none; }
+  .toc-inner {
+    display: flex; gap: 2px; padding-block: 8px; overflow-x: auto; scrollbar-width: none;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
   .toc-inner::-webkit-scrollbar { display: none; }
   .toc-inner > :first-child { margin-left: auto; }
   .toc-inner > :last-child { margin-right: auto; }
@@ -128,7 +143,10 @@
   .toc a.active { background: var(--pill); color: var(--accent); }
 
   /* ---------- hero ---------- */
-  .hero { max-width: 1040px; margin: 0 auto; padding: 56px 16px 8px; text-align: center; }
+  .hero {
+    max-width: 1040px; margin: 0 auto; padding-block: 56px 0; text-align: center;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  }
   .hero h1 {
     margin: 0 0 14px;
     font-family: 'Google Sans', 'Noto Sans', sans-serif;
@@ -139,11 +157,9 @@
   .tagline { margin: 0 0 22px; font-size: clamp(1.1rem, 2.4vw, 1.35rem); font-style: italic; color: var(--muted); }
   .authors { margin: 0 0 6px; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.2rem; line-height: 1.7; color: var(--strong); }
   .authors span { white-space: nowrap; margin: 0 .35em; }
-  .authors sup, .affil sup { font-size: .68em; }
   .affil { margin: 0 0 6px; font-size: 1.05rem; color: var(--muted); }
-  .affil span { margin: 0 .6em; white-space: nowrap; }
   .venue { margin: 0 0 20px; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--text); }
-  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0 0 32px; }
+  .buttons { display: flex; flex-wrap: wrap; justify-content: center; gap: 10px; margin: 0; }
   .btn {
     display: inline-flex; align-items: center; gap: 8px;
     padding: 9px 20px; border-radius: 999px;
@@ -154,25 +170,21 @@
   .btn.soon { opacity: .45; cursor: default; }
   .btn small { font-size: .78em; font-weight: 400; opacity: .9; }
 
-  /* ---------- figures ---------- */
-  figure { margin: 26px 0; }
-  .plate { background: #ffffff; color: #333333; border-radius: 8px; box-shadow: var(--shadow); padding: 14px; overflow: hidden; }
-  .teaser .plate { border-radius: 12px; box-shadow: var(--shadow-lg); padding: 18px; }
-  .plate.bare { padding: 0; }
-  .narrow-only { display: none; }
-  figcaption { margin-top: 12px; text-align: center; font-size: .95rem; font-style: italic; color: var(--muted); }
-  .narrow { max-width: 700px; margin-left: auto; margin-right: auto; }
-  .trio { display: grid; grid-template-columns: 1.516fr 1.429fr 1.68fr; gap: 14px; align-items: start; }
-  .trio-label { margin: 8px 0 0; text-align: center; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: .95rem; font-weight: 500; color: var(--title); }
-
   /* ---------- main column ---------- */
-  main { max-width: 900px; margin: 0 auto; padding: 0 16px 72px; }
-  section { padding-top: 44px; scroll-margin-top: 44px; }
-  h2 {
-    margin: 0 0 20px; padding-bottom: 8px; border-bottom: 2px solid var(--line);
-    font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.8rem; font-weight: 600; line-height: 1.25; color: var(--title);
+  main {
+    max-width: 932px; margin: 0 auto; padding-block: 0 72px;
+    padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
   }
-  h3 { margin: 30px 0 12px; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.4rem; font-weight: 500; line-height: 1.3; color: var(--title); }
+  section { padding-top: 48px; scroll-margin-top: 44px; }
+  section > h2, section > h3, section > p, section > ul, section > ol, section > blockquote, section > .found {
+    max-width: 760px; margin-left: auto; margin-right: auto;
+  }
+  h2 {
+    margin: 0 0 18px; padding-bottom: 8px; border-bottom: 2px solid var(--line);
+    font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.8rem; font-weight: 600; line-height: 1.25; color: var(--title);
+    text-wrap: balance;
+  }
+  h3 { margin: 32px 0 12px; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.4rem; font-weight: 500; line-height: 1.3; color: var(--title); text-wrap: balance; }
   p, li { font-size: 1.05rem; }
   p { margin: 0 0 16px; }
   ul, ol { margin: 0 0 16px; padding-left: 1.4em; }
@@ -182,48 +194,135 @@
     border-left: 4px solid var(--accent); border-radius: 0 8px 8px 0;
     background: var(--callout); font-size: 1.1rem; font-style: italic; color: var(--text);
   }
-  .formula { margin: 22px 0 4px; text-align: center; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.25rem; font-style: italic; color: var(--strong); }
-  .formula b { font-weight: 500; color: var(--accent); font-style: normal; padding: 0 .2em; }
-  .steps { margin: 0 0 8px; padding: 18px 22px 12px; background: var(--callout); border-radius: 8px; }
-  .steps ol { margin: 0; }
+  .answer { font-size: 1.2rem; line-height: 1.5; color: var(--strong); font-weight: 600; }
 
-  /* ---------- repeated-computation example ---------- */
+  /* the opening question and its answer */
+  #idea { padding-top: 40px; }
+  .lede-q {
+    margin-top: 0; margin-bottom: 14px; padding: 0; border: 0; text-align: center;
+    font-size: clamp(1.5rem, 3.6vw, 2.15rem); font-weight: 700; line-height: 1.2;
+  }
+  .lede-a { margin-bottom: 0; font-size: 1.2rem; line-height: 1.65; }
+
+  /* small uppercase label, used for "What we found" and "In short" */
+  .eyebrow {
+    display: block; margin-bottom: 6px;
+    font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: .78rem; font-weight: 700;
+    letter-spacing: .09em; text-transform: uppercase; color: var(--accent);
+  }
+  .found { margin-top: 26px; margin-bottom: 0; padding: 18px 22px 10px; background: var(--callout); border-radius: 8px; }
+  .found ol { margin: 0; }
+  .found li { margin-bottom: 8px; }
+  .short { margin-top: 28px; margin-bottom: 0; padding-top: 14px; border-top: 2px solid var(--line); font-size: 1.12rem; line-height: 1.5; font-weight: 600; color: var(--strong); }
+  .expert { font-size: .93rem; color: var(--muted); }
+  .expert b { font-weight: 600; color: var(--text); }
+  .note { font-size: .93rem; color: var(--muted); }
+
+  /* three-step strip */
+  .strip { max-width: none; list-style: none; margin: 22px 0 0; padding: 0; display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; counter-reset: step; }
+  .strip li { margin: 0; padding: 14px 16px 14px 52px; position: relative; background: var(--callout); border-radius: 8px; font-size: .98rem; line-height: 1.5; counter-increment: step; }
+  .strip li::before {
+    content: counter(step); position: absolute; left: 14px; top: 14px;
+    width: 26px; height: 26px; border-radius: 50%;
+    display: grid; place-items: center;
+    background: var(--btn); color: var(--btn-text);
+    font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: .9rem; font-weight: 700;
+  }
+  .strip b { display: block; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.1rem; font-weight: 700; color: var(--title); }
+
+  /* ---------- figures ---------- */
+  figure { margin: 26px 0; }
+  .plate { background: var(--plate); color: var(--plate-ink); border-radius: 8px; box-shadow: var(--shadow); padding: 14px; overflow: hidden; }
+  .teaser .plate { border-radius: 12px; box-shadow: var(--shadow-lg); padding: 18px; }
+  .plate.bare { padding: 0; }
+  .narrow-only { display: none; }
+  figcaption { max-width: 760px; margin: 12px auto 0; text-align: center; font-size: .95rem; font-style: italic; color: var(--muted); }
+  .narrow { max-width: 700px; margin-left: auto; margin-right: auto; }
+  .trio { display: grid; grid-template-columns: 1.516fr 1.429fr 1.68fr; gap: 14px; align-items: start; }
+  .trio-label { margin: 8px 0 0; text-align: center; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: .95rem; font-weight: 500; color: var(--title); }
+
+  /* ---------- the running example ---------- */
   .repeat { display: grid; grid-template-columns: 1fr 1fr; }
   .repeat-col { padding: 4px 16px 6px; }
-  .repeat-col + .repeat-col { border-left: 2px solid #2b2b2b; }
-  .repeat-head { margin: 0 0 12px; text-align: center; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.15rem; font-weight: 700; color: #222; }
+  .repeat-col + .repeat-col { border-left: 2px solid var(--plate-rule); }
+  .repeat-head { margin: 0 0 2px; text-align: center; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.15rem; font-weight: 700; color: var(--plate-ink); }
+  .repeat-sub { margin: 0 0 12px; text-align: center; font-size: .9rem; color: #5a5a5a; }
   .qa { display: flex; gap: 14px; align-items: center; margin-bottom: 14px; }
   .qa:last-child { margin-bottom: 0; }
   .qa img { height: 128px; width: auto; flex: none; border-radius: 4px; }
-  .qa p { margin: 0; font-size: .98rem; line-height: 1.75; color: #222; }
-  .tpl { border-bottom: 2px solid #d9730d; padding-bottom: 1px; }
-  .qa .diff { font-weight: 700; }
+  .qa p { margin: 0; font-size: .98rem; line-height: 1.9; color: var(--plate-ink); text-align: left; }
+  .tpl { background: var(--plate-hit); border-radius: 3px; padding: 2px 3px; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+  .diff { background: var(--plate-miss); border-radius: 3px; padding: 2px 3px; font-weight: 700; }
   .qa.stack { flex-direction: column; align-items: center; gap: 10px; }
   .qa.stack img { height: auto; width: 100%; max-width: 300px; }
   .qa.stack p { text-align: center; }
+  .plate-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 14px 0 0; padding-top: 12px; border-top: 1px solid #e6e6e6; font-size: .92rem; color: var(--plate-ink); }
+  .plate-key span { display: inline-flex; align-items: center; gap: 7px; }
+  .plate-key i { width: 22px; height: 14px; border-radius: 3px; flex: none; }
+  .plate-key .k1 { background: var(--plate-hit); }
+  .plate-key .k2 { background: var(--plate-miss); }
+  .plate-key .k3 { background: none; border: 2px solid #5fcf7a; border-radius: 50%; width: 15px; height: 15px; }
 
-  /* ---------- live concept figure ---------- */
-  .live-card { background: var(--surface); border-radius: 8px; box-shadow: var(--shadow); padding: 14px 14px 8px; }
-  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 0 0 6px; font-size: .92rem; color: var(--text); }
+  /* ---------- drawn figures (live sketch and bars) ---------- */
+  .card { background: var(--surface); border-radius: 8px; box-shadow: var(--shadow); padding: 14px 16px 12px; }
+  .legend { display: flex; flex-wrap: wrap; justify-content: center; gap: 6px 22px; margin: 0 0 10px; font-size: .92rem; color: var(--text); }
   .legend span { display: inline-flex; align-items: center; gap: 7px; transition: transform .2s; }
   .legend i { width: 11px; height: 11px; border-radius: 50%; flex: none; }
   .legend .pulse { transform: scale(1.07); }
-  #key-hit i { background: var(--hit); }
-  #key-miss i { background: var(--miss); }
+  .legend .h { background: var(--hit); }
+  .legend .m { background: var(--miss); }
   #live { width: 100%; }
   #live svg { display: block; }
   #live text { font: 12px 'Noto Sans', 'Helvetica Neue', Arial, sans-serif; fill: var(--muted); }
-  #live .t-hit { fill: var(--hit); font-weight: 600; font-size: 13px; }
-  #live .t-miss { fill: var(--miss); font-weight: 600; font-size: 13px; }
+  #live .t-lab { fill: var(--strong); font-weight: 600; font-size: 13px; }
+
+  .rows { display: grid; gap: 12px; padding: 4px 2px 6px; }
+  .row { display: grid; grid-template-columns: 9.5em minmax(0, 1fr); align-items: center; gap: 4px 14px; font-size: .95rem; }
+  .row .lab { color: var(--strong); font-weight: 600; line-height: 1.3; }
+  .row .lab small { display: block; font-size: .88em; font-weight: 400; color: var(--muted); }
+  .lines { display: grid; gap: 4px; min-width: 0; }
+  .line { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .bar { height: 12px; min-width: 3px; border-radius: 0 4px 4px 0; flex: 0 0 calc((100% - 5.2em) * var(--v)); }
+  .bar.h, .seg.h { background: var(--hit); }
+  .bar.m, .seg.m { background: var(--miss); }
+  .val { font-size: .9rem; font-weight: 600; color: var(--strong); white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .stack-bar { display: flex; gap: 2px; height: 12px; flex: 1; min-width: 0; }
+  .seg { display: block; height: 100%; }
+  .seg.h { flex: 0 0 var(--w); }
+  .seg.m { flex: 1; border-radius: 0 4px 4px 0; }
 
   /* ---------- measured numbers ---------- */
-  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0; }
-  .nums div { background: var(--callout); border-radius: 8px; padding: 16px 14px; text-align: center; }
+  .nums { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; margin: 22px 0 14px; }
+  .nums div { background: var(--callout); border-radius: 8px; padding: 16px 12px; text-align: center; }
   .nums b { display: block; font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1.9rem; font-weight: 700; line-height: 1.2; color: var(--accent); }
-  .nums span { display: block; margin-top: 4px; font-size: .92rem; line-height: 1.45; color: var(--muted); }
+  .nums b small { font-size: .5em; font-weight: 500; color: var(--muted); }
+  .nums span { display: block; margin-top: 4px; font-size: .92rem; line-height: 1.45; color: var(--muted); font-variant-numeric: tabular-nums; }
+  .nums span.hw { color: var(--strong); font-weight: 600; }
+
+  /* ---------- "see the details" ---------- */
+  details.more { margin: 14px auto 0; max-width: 760px; border: 1px solid var(--line); border-radius: 8px; background: var(--bg); }
+  details.more[open] { max-width: none; }
+  details.more > summary {
+    display: flex; align-items: center; gap: 10px; padding: 10px 14px; cursor: pointer; list-style: none;
+    font-family: 'Google Sans', 'Noto Sans', sans-serif; font-size: 1rem; font-weight: 500; color: var(--title);
+  }
+  details.more > summary::-webkit-details-marker { display: none; }
+  details.more > summary::before {
+    content: ""; width: 8px; height: 8px; flex: none; margin-left: 2px;
+    border-right: 2px solid var(--accent); border-bottom: 2px solid var(--accent);
+    transform: rotate(-45deg); transition: transform .15s;
+  }
+  details.more[open] > summary::before { transform: rotate(45deg); }
+  details.more > summary:hover { background: var(--callout); }
+  details.more[open] > summary { border-bottom: 1px solid var(--line); }
+  .more-body { padding: 16px 14px 14px; }
+  .more-body > p, .more-body > ul { max-width: 760px; margin-left: auto; margin-right: auto; }
+  .more-body > figure { margin: 0; }
+  .more-body > figure + p, .more-body > ul + figure, .more-body > p + figure { margin-top: 16px; }
+  .more-body > :last-child { margin-bottom: 0; }
 
   /* ---------- bibtex ---------- */
-  .bib { position: relative; }
+  .bib { position: relative; max-width: 760px; margin: 0 auto; }
   .bib pre {
     margin: 0; padding: 16px 18px; overflow-x: auto;
     background: var(--callout); border-radius: 8px;
@@ -243,7 +342,9 @@
     .toc a { padding: 6px 10px; font-size: .9rem; }
     h2 { font-size: 1.5rem; }
     h3 { font-size: 1.22rem; }
-    .teaser .plate { padding: 8px; }
+    .lede-a { font-size: 1.1rem; }
+    .answer { font-size: 1.12rem; }
+    .teaser .plate { padding: 10px; }
     .wide-only { display: none; }
     .narrow-only { display: block; }
     .narrow-only + .narrow-only { margin-top: 10px; padding-top: 10px; border-top: 1px solid #eee; }
@@ -251,33 +352,35 @@
     .plate.bare { padding: 0; }
     .repeat { grid-template-columns: 1fr; }
     .repeat-col { padding: 4px 6px 10px; }
-    .repeat-col + .repeat-col { border-left: 0; border-top: 2px solid #2b2b2b; padding-top: 12px; }
+    .repeat-col + .repeat-col { border-left: 0; border-top: 2px solid var(--plate-rule); padding-top: 12px; }
     .qa img { height: 96px; }
     .qa.stack img { max-width: 240px; }
     .qa p { font-size: .92rem; }
+    .strip { grid-template-columns: 1fr; }
     .trio { grid-template-columns: 1fr; gap: 18px; }
+    .row { grid-template-columns: 1fr; }
     .nums { grid-template-columns: 1fr; }
     .bib pre { padding-top: 44px; }
   }
-  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } }
+  @media (prefers-reduced-motion: reduce) { html { scroll-behavior: auto; } .legend span, details.more > summary::before { transition: none; } }
 </style>
 </head>
 <body>
 
 <nav class="toc" aria-label="Sections">
   <div class="toc-inner">
-    <a href="#idea" data-to="idea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Idea</a>
-    <a href="#motivation" data-to="motivation"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>Motivation</a>
-    <a href="#method" data-to="method"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v10M5 17v-5h14v5"/></svg>Method</a>
-    <a href="#results" data-to="results"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>Results</a>
-    <a href="#speed" data-to="speed"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>Speedup</a>
+    <a href="#idea" data-to="idea"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>The idea</a>
+    <a href="#why" data-to="why"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M17 2l4 4-4 4M3 11V9a3 3 0 0 1 3-3h15M7 22l-4-4 4-4M21 13v2a3 3 0 0 1-3 3H3"/></svg>Why it repeats</a>
+    <a href="#how" data-to="how"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="2" width="6" height="5" rx="1"/><rect x="2" y="17" width="6" height="5" rx="1"/><rect x="9" y="17" width="6" height="5" rx="1"/><rect x="16" y="17" width="6" height="5" rx="1"/><path d="M12 7v10M5 17v-5h14v5"/></svg>How it works</a>
+    <a href="#what" data-to="what"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 20V11M11 20V4M17 20v-7M2 20h20"/></svg>What gets cached</a>
+    <a href="#speed" data-to="speed"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13 2L4 14h7l-1 8 9-12h-7l1-8z"/></svg>Is it faster?</a>
     <a href="#next" data-to="next"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M5 12h14M13 6l6 6-6 6"/></svg>What's next</a>
   </div>
 </nav>
 
 <header class="hero">
   <h1><span class="name">MLP Cache</span>: A Post-Hoc Memory–Compute Trade-off for Transformer Inference</h1>
-  <p class="tagline">Don't run the MLP again. Look it up.</p>
+  <p class="tagline">Don't compute it again. Look it up.</p>
   <p class="authors">
     <span><a href="https://huzeyann.github.io/" target="_blank" rel="noopener">Huzheng Yang</a></span>
     <span>Yiqiao Huang</span>
@@ -292,182 +395,272 @@
     <span class="btn soon" aria-disabled="true"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8zM14 2v6h6M8 13h8M8 17h8"/></svg>arXiv <small>(soon)</small></span>
     <a class="btn" href="https://github.com/huzeyann/mlp-cache" target="_blank" rel="noopener"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path d="M16 18l6-6-6-6M8 6l-6 6 6 6"/></svg>Code</a>
   </div>
-  <figure class="teaser">
-    <div class="plate">
-      <img class="wide-only" src="mlp-cache-assets/fig1.webp" width="2870" height="853" alt="Left: a standard MLP computes every token. Middle: with MLP Cache a Router checks each input; cache hits are answered by a small local function stored in host memory, cache misses run the original MLP. Right: two examples showing which image patches and question words are cache hits.">
-      <img class="narrow-only" src="mlp-cache-assets/fig1-left.webp" width="1470" height="853" alt="A standard MLP computes every token. With MLP Cache a Router checks each input; cache hits are answered by a small local function stored in host memory, cache misses run the original MLP.">
-      <img class="narrow-only" src="mlp-cache-assets/example.webp" width="1392" height="853" alt="Two examples showing which image patches and question words are cache hits.">
-    </div>
-    <figcaption>A Router sends each MLP input to a small function stored in memory (cache hit) or to the original MLP (cache miss). Hits land on recurring image content and question templates.</figcaption>
-  </figure>
 </header>
 
 <main>
 
   <section id="idea">
-    <h2>Main Idea</h2>
-    <blockquote>GPUs are expensive and memory is cheap. Can a Transformer keep what it has already computed, and read it back when a similar input shows up?</blockquote>
-    <p><strong>MLP Cache</strong> stores small <strong>local approximations of a frozen MLP</strong> in host memory. A <strong>Router</strong> checks every MLP input. On a <strong>cache hit</strong> a tiny stored function gives the output. On a <strong>cache miss</strong> the original MLP runs. The model is <strong>not retrained</strong>.</p>
-    <p class="formula">Recurring inputs <b>+</b> local functions in memory <b>→</b> skip the MLP</p>
-  </section>
+    <h2 class="lede-q">Can an AI model skip work it has already done?</h2>
+    <p class="lede-a"><strong>Yes.</strong> Ask a model “What is the zebra eating?” and then “What is the giraffe eating?”. Today it works through both questions from scratch, even though most of the words and much of the picture are the same. <strong>MLP Cache</strong> gives the model a memory. What it has worked out before, it looks up. Only what is new, it computes. The model is not retrained, and on a laptop chip it writes its answers 1.20× to 1.38× faster.</p>
 
-  <section id="motivation">
-    <h2>Motivation: Computation Repeats</h2>
-
-    <h3>1) The same work shows up again</h3>
-    <ul>
-      <li><strong>In the image:</strong> one query runs the MLP on “zebra” and “grass” patches. The next query brings a similar zebra and similar grass.</li>
-      <li><strong>In the text:</strong> question templates repeat. “What is the zebra / animal / giraffe eating?” differs by one word.</li>
-    </ul>
-    <figure>
+    <figure class="teaser">
       <div class="plate">
         <div class="repeat">
           <div class="repeat-col">
-            <p class="repeat-head">Seen question</p>
+            <p class="repeat-head">First question</p>
+            <p class="repeat-sub">Everything is computed.</p>
             <div class="qa stack">
-              <img src="mlp-cache-assets/zebra-seen.webp" width="567" height="379" loading="lazy" alt="Two zebras eating from a bush; a zebra and a patch of grass and bush are circled.">
-              <p>Q: “<span class="tpl">What is the</span> <span class="diff">zebra</span> <span class="tpl">eating?</span> <span class="tpl">Concise answer only.</span>”<br>A: “Grass.”</p>
+              <img src="mlp-cache-assets/zebra-seen.webp" width="567" height="379" alt="Two zebras eating from a bush; a zebra and a patch of grass and bush are circled.">
+              <p>Q: “What is the zebra eating? Concise answer only.”<br>A: “Grass.”</p>
             </div>
           </div>
           <div class="repeat-col">
-            <p class="repeat-head">New questions</p>
+            <p class="repeat-head">Later questions</p>
+            <p class="repeat-sub">Most of it has been seen before.</p>
             <div class="qa">
-              <img src="mlp-cache-assets/zebra-new.webp" width="570" height="379" loading="lazy" alt="A different zebra grazing; the zebra and a patch of grass are circled.">
-              <p>Q: “<span class="tpl">What is the</span> <span class="diff">animal</span> <span class="tpl">eating?</span> <span class="tpl">Concise answer only.</span>”<br>A: “Grass.”</p>
+              <img src="mlp-cache-assets/zebra-new.webp" width="570" height="379" alt="A different zebra grazing; the zebra and a patch of grass are circled.">
+              <p>Q: “<span class="tpl">What is the</span> <span class="diff">animal</span> <span class="tpl">eating? Concise answer only.</span>”<br>A: “Grass.”</p>
             </div>
             <div class="qa">
-              <img src="mlp-cache-assets/giraffe-new.webp" width="332" height="498" loading="lazy" alt="Two giraffes under trees; a bush is circled.">
-              <p>Q: “<span class="tpl">What is the</span> <span class="diff">giraffe</span> <span class="tpl">eating?</span> <span class="tpl">Concise answer only.</span>”<br>A: “Leaves.”</p>
+              <img src="mlp-cache-assets/giraffe-new.webp" width="332" height="498" alt="Two giraffes under trees; a bush is circled.">
+              <p>Q: “<span class="tpl">What is the</span> <span class="diff">giraffe</span> <span class="tpl">eating? Concise answer only.</span>”<br>A: “Leaves.”</p>
             </div>
           </div>
         </div>
+        <p class="plate-key">
+          <span><i class="k1"></i>Seen before: look it up</span>
+          <span><i class="k2"></i>New: compute it</span>
+          <span><i class="k3"></i>Picture content that comes back</span>
+        </p>
       </div>
-      <figcaption>New queries reuse visual content (circled) and the question template (underlined) of earlier ones.</figcaption>
+      <figcaption>An illustration of the idea. The giraffe question has a different answer and still repeats most of the work, because MLP Cache remembers pieces of the calculation, not finished answers.</figcaption>
     </figure>
-    <blockquote>An exact-match cache breaks as soon as “zebra” becomes “animal”. Can we cache for <strong>similar</strong> inputs and still control the error?</blockquote>
 
-    <h3>2) A complex MLP is simple up close</h3>
-    <p>Over its whole input space an MLP is complex and hard to compress. <strong>Inside one small region it is close to linear</strong>, so a tiny function can stand in for it. Think of a very fine-grained mixture of experts: the Router picks one small expert with only a handful of hidden units.</p>
+    <ol class="strip">
+      <li><b>Remember</b>Run the model on past questions and note which calculations keep coming back.</li>
+      <li><b>Recognize</b>For each new piece of input, check whether it is close to one of them.</li>
+      <li><b>Reuse</b>Close enough? Look the result up. If not, compute it as usual.</li>
+    </ol>
+
+    <div class="found">
+      <span class="eyebrow">What we found</span>
+      <ol>
+        <li><strong>A lot of the work repeats.</strong> On Qwen3.5-9B, a model that answers questions about pictures, our larger cache looks up about <strong>one in four</strong> of the calculations it covers, on pictures it has never seen.</li>
+        <li><strong>The repeats are the predictable parts:</strong> fixed question wording such as “Is there … in the image?” and picture backgrounds.</li>
+        <li><strong>Looking up is faster where computing is slow.</strong> On an Apple M5 Pro laptop chip, that cache makes the model write its answer <strong>1.38×</strong> faster for about 3 points of accuracy. A smaller cache gives <strong>1.20×</strong> for about half a point.</li>
+      </ol>
+    </div>
+  </section>
+
+  <section id="why">
+    <h2>Why would a model repeat itself?</h2>
+    <p class="answer">Because it works in small steps, and the same steps keep coming back.</p>
+    <p>A model cuts a question and a picture into small pieces called <strong>tokens</strong>: bits of words and patches of the image. Each token passes through a stack of layers, 32 in this model. In every layer a block called the <strong>MLP</strong> runs a large calculation on the token. That is the MLP in MLP Cache.</p>
+    <p>The MLP has no memory. It runs in full on every token, even when it did almost the same calculation a moment ago. Look at the example again:</p>
+    <ul>
+      <li><strong>In the picture:</strong> grass looks like grass. One zebra photo and the next share most of their patches.</li>
+      <li><strong>In the words:</strong> “What is the … eating? Concise answer only.” comes back in every question. One word changes.</li>
+    </ul>
+    <p>You do not work out 7 × 8 every time. You remember 56. A model could do the same, with one catch: its inputs are almost never exactly the same twice. “Zebra” becomes “giraffe”, the grass is a slightly different green, and a memory that only knows exact repeats is almost never used.</p>
+    <blockquote>So the real question is: can a model reuse its work on inputs that are only <strong>similar</strong>, and still get the answer right?</blockquote>
+    <p class="short"><span class="eyebrow">In short</span>Models keep redoing almost the same small calculations. Almost, and never exactly.</p>
+  </section>
+
+  <section id="how">
+    <h2>How do you look up something you have never seen exactly?</h2>
+    <p class="answer">You store a small shortcut that covers a whole neighborhood of similar inputs.</p>
+    <p>Over all possible inputs the MLP is complicated. Up close it is simple, the way a winding road looks straight under your feet. So wherever inputs keep landing, we store a <strong>stand-in</strong>: a tiny formula that gives nearly the same result as the MLP in that neighborhood, for a fraction of the work.</p>
     <figure class="narrow">
-      <div class="live-card">
+      <div class="card">
         <p class="legend">
-          <span id="key-hit"><i></i>Cache hit: stored local function</span>
-          <span id="key-miss"><i></i>Cache miss: original MLP</span>
+          <span id="key-hit"><i class="h"></i>Looked up: a stored stand-in</span>
+          <span id="key-miss"><i class="m"></i>Computed: the original MLP</span>
         </p>
         <div id="live"></div>
       </div>
-      <figcaption>Intuition in 1-D. Inputs that land in a cached region are answered at once by a stored straight piece. The rest wait for the full MLP.</figcaption>
+      <figcaption>A sketch with a single input. The blue curve is the MLP. Where inputs pile up (grey), a short straight piece is stored in its place. A dot that lands there is answered at once. The others wait for the full MLP.</figcaption>
     </figure>
-  </section>
+    <p>A lookup is called a <strong>hit</strong>. Everything else is a <strong>miss</strong> and goes to the original MLP, which is left untouched. A stand-in is stored only if it stays within a set error limit on recorded data. The stand-ins sit in ordinary computer memory, which is cheap, and they replace work on the graphics chip, which is not.</p>
 
-  <section id="method">
-    <h2>Method: Finding Regions Worth Caching</h2>
-    <div class="steps">
-      <ol>
-        <li><strong>Collect</strong> MLP inputs and outputs by running the model on real data.</li>
-        <li><strong>Partition</strong> the inputs into regions and fit one small function per region.</li>
-        <li><strong>Route</strong> each new input to its region at inference and run that region's function.</li>
-      </ol>
-    </div>
-
-    <h3>The difficulty: how big should a region be?</h3>
+    <h3>The hard part: how big should a neighborhood be?</h3>
     <ul>
-      <li><strong>Too large:</strong> it covers many inputs, but one small function can no longer fit it, so the <strong>error</strong> grows (Depth 2 below).</li>
-      <li><strong>Too small:</strong> it is easy to fit, but a fixed <strong>memory</strong> budget then <strong>covers</strong> fewer inputs (Depth 4 below).</li>
+      <li><strong>Too big</strong> (roughly, “anything about animals”): it comes up often, but one tiny formula can no longer match the MLP across all of it. Errors grow.</li>
+      <li><strong>Too small</strong> (roughly, “this exact zebra”): it is easy to match, but it rarely comes up again, and the memory fills with entries nobody uses.</li>
     </ul>
-    <figure>
-      <div class="plate">
-        <img src="mlp-cache-assets/fig2.webp" width="3294" height="1367" loading="lazy" alt="Construction schematic: calibration data on a toy function, graph-spectral partitions at depth 2 and depth 4, local approximations, an error check that rejects high-error regions and accepts low-error ones, and the resulting trust region where inputs are cache hits.">
-      </div>
-      <figcaption>A region is kept only if its local function passes the error check. Kept regions are cache hits. Everything else is a miss.</figcaption>
-    </figure>
-
-    <h3>Our solution: a coarse-to-fine tree, searched globally</h3>
-    <ol>
-      <li><strong>Build a tree of regions, from coarse to fine,</strong> with graph-spectral partitioning (<a href="https://ncut-pytorch.readthedocs.io/" target="_blank" rel="noopener">ncut-pytorch</a>).</li>
-      <li><strong>Search the tree with dynamic programming.</strong> Split a region when its error is too high. Merge regions when they cost too much memory. One global objective: low error, little memory, most queries covered.</li>
-    </ol>
+    <p>We let the data decide. Past inputs are sorted into a tree, with broad groups at the top and narrow ones below. A search over the whole tree then chooses, branch by branch, between a broad group and its narrower parts, so that as many inputs as possible are covered within the error limit and the memory budget.</p>
     <figure>
       <div class="trio">
         <div>
-          <div class="plate bare"><img src="mlp-cache-assets/ncut-image.gif" width="1292" height="852" loading="lazy" alt="Animation: graph-spectral partitioning groups image patches into nested regions across several photos of a guitar player."></div>
-          <p class="trio-label">Images: a tree of regions</p>
+          <div class="plate bare"><img src="mlp-cache-assets/ncut-image.gif" width="1292" height="852" loading="lazy" alt="Animation: patches of several photos of a guitar player are grouped into nested regions, each shown in one color."></div>
+          <p class="trio-label">Photos</p>
         </div>
         <div>
-          <div class="plate bare"><video src="mlp-cache-assets/ncut-video.mp4" width="686" height="480" autoplay loop muted playsinline preload="metadata" aria-label="Video frames and their graph-spectral partition, colored consistently over time."></video></div>
+          <div class="plate bare"><video src="mlp-cache-assets/ncut-video.mp4" width="686" height="480" autoplay loop muted playsinline preload="metadata" aria-label="Video frames and their grouping into regions, colored consistently over time."></video></div>
           <p class="trio-label">Video</p>
         </div>
         <div>
-          <div class="plate bare"><img src="mlp-cache-assets/ncut-text.webp" width="1038" height="618" loading="lazy" alt="A code snippet whose tokens are colored by spectral region; similar tokens such as numbers or the word image share a color."></div>
-          <p class="trio-label">Text tokens</p>
+          <div class="plate bare"><img src="mlp-cache-assets/ncut-text.webp" width="1038" height="618" loading="lazy" alt="A code snippet whose tokens are colored by group; similar tokens such as numbers or the word image share a color."></div>
+          <p class="trio-label">Text</p>
         </div>
       </div>
-      <figcaption>What graph-spectral regions look like on familiar data (dark: leaf regions, light: their parents). MLP Cache builds the same kind of tree over MLP inputs.</figcaption>
+      <figcaption>The same kind of grouping on things you can see. Pieces that belong together get one color, and big groups split into smaller ones. MLP Cache builds such a tree over the inputs of each MLP.</figcaption>
     </figure>
+    <p class="expert"><b>For experts:</b> the tree comes from graph-spectral partitioning (<a href="https://ncut-pytorch.readthedocs.io/" target="_blank" rel="noopener">ncut-pytorch</a>), the search is dynamic programming over the tree, and a small network, the Router, finds a token's group at run time.</p>
+
+    <details class="more" id="d-check">
+      <summary>See stand-ins pass or fail the error check on a toy example</summary>
+      <div class="more-body">
+        <figure>
+          <div class="plate">
+            <img src="mlp-cache-assets/fig2.webp" width="3294" height="1367" loading="lazy" alt="Construction schematic: recorded data on a toy function, groupings at depth 2 and depth 4, a stand-in fitted in each group, an error check that rejects high-error groups and accepts low-error ones, and the resulting area where inputs are cache hits.">
+          </div>
+          <figcaption>Left: a toy function, colored by its value, with recorded inputs. With two big groups (Depth 2), neither stand-in looks like the original, so both are rejected. Split further (Depth 4), four smaller groups match and are accepted. Lookups happen only inside those four (right).</figcaption>
+        </figure>
+      </div>
+    </details>
+    <details class="more" id="d-overview">
+      <summary>See the overview diagram from the paper</summary>
+      <div class="more-body">
+        <figure>
+          <div class="plate">
+            <img class="wide-only" src="mlp-cache-assets/fig1.webp" width="2870" height="853" loading="lazy" alt="Left: a standard MLP computes every token. Middle: with MLP Cache a Router checks each input; cache hits are answered by a small local function stored in host memory, cache misses run the original MLP. Right: two examples showing which image patches and question words are cache hits.">
+            <img class="narrow-only" src="mlp-cache-assets/fig1-left.webp" width="1470" height="853" loading="lazy" alt="A standard MLP computes every token. With MLP Cache a Router checks each input; cache hits are answered by a small local function stored in host memory, cache misses run the original MLP.">
+            <img class="narrow-only" src="mlp-cache-assets/example.webp" width="1392" height="853" loading="lazy" alt="Two examples showing which image patches and question words are cache hits.">
+          </div>
+          <figcaption>The paper's names for the same parts: the Router does the checking, a local function is a stand-in, and host memory is ordinary computer memory.</figcaption>
+        </figure>
+      </div>
+    </details>
+
+    <p class="short"><span class="eyebrow">In short</span>Store small stand-ins where inputs pile up. Send everything else to the original MLP.</p>
   </section>
 
-  <section id="results">
-    <h2>Results: How Much Can Be Cached?</h2>
-    <p>The more a workload repeats, the more regions pass the error check. On a frozen Qwen3.5-9B, <strong>MLP Cache replaces 24–28% of MLP calls in the cached layers</strong> on MME and MMStar.</p>
-    <ul>
-      <li><strong>Looser error target τ:</strong> larger, higher-error regions are kept. More hits, lower accuracy.</li>
-      <li><strong>Larger memory budget:</strong> more regions are stored. More hits.</li>
-    </ul>
-    <figure>
-      <div class="plate">
-        <img src="mlp-cache-assets/budget.webp" width="2400" height="862" loading="lazy" alt="Accuracy against cache hit rate on MME-Coarse and MMStar-Coarse for three error targets. Tighter targets stay near the uncached baseline at 8 to 25 percent hit rate; the loosest target reaches 30 to 37 percent hit rate with a few points lower accuracy.">
+  <section id="what">
+    <h2>What ends up in the cache?</h2>
+    <p class="answer">The predictable parts. With our larger cache, that is about one in four of the MLP's calculations.</p>
+    <p>We built caches for Qwen3.5-9B from one collection of picture questions, and tested them on two others, MME and MMStar. None of the test pictures were used to build the cache. In the 28 layers that have a cache (of 32), this is how much of the MLP's work was answered from memory:</p>
+    <figure class="narrow">
+      <div class="card">
+        <p class="legend">
+          <span><i class="h"></i>Looked up</span>
+          <span><i class="m"></i>Computed as usual</span>
+        </p>
+        <div class="rows">
+          <div class="row" title="MME: 27.67% of MLP calculations looked up, 72.33% computed">
+            <span class="lab">MME</span>
+            <div class="line"><div class="stack-bar"><i class="seg h" style="--w:27.67%"></i><i class="seg m"></i></div><span class="val">27.7% looked up</span></div>
+          </div>
+          <div class="row" title="MMStar: 24.09% of MLP calculations looked up, 75.91% computed">
+            <span class="lab">MMStar</span>
+            <div class="line"><div class="stack-bar"><i class="seg h" style="--w:24.09%"></i><i class="seg m"></i></div><span class="val">24.1% looked up</span></div>
+          </div>
+        </div>
       </div>
-      <figcaption>Each curve sweeps the memory budget (1 to 32 GiB per layer) at one error target τ. The grey band is the model without a cache.</figcaption>
+      <figcaption>The larger of our two caches, on each benchmark's basic questions about what is in the picture. The smaller, stricter cache looks up 7 to 8%.</figcaption>
     </figure>
-
-    <h3>1) What gets cached: templates and backgrounds</h3>
-    <p>Hits concentrate on <strong>fixed question templates</strong> (“Is there … in the image?”, “Respond in this format …”) and on <strong>image background</strong> patches.</p>
+    <p>Which calculations? The ones you would guess:</p>
     <figure class="narrow">
       <div class="plate">
         <img src="mlp-cache-assets/hit-example.webp" width="1528" height="956" loading="lazy" alt="One benchmark question about a red brick building. Template words in the question and in the model's answer, and many background patches of the photo, are highlighted as cache hits.">
       </div>
-      <figcaption>Darker orange means a hit in more layers.</figcaption>
+      <figcaption>A real test question. The darker the orange, the more layers looked that token up. The darkest parts are the fixed wording (“Is there a … in the image?”, “Respond in this format”) and patches of sky and road.</figcaption>
     </figure>
+    <p>In the zebra example, that would be “What is the … eating? Concise answer only.” and the grass. The cache takes over the routine parts, and the model still computes whatever is specific to this question.</p>
 
-    <h3>2) Where it gets cached: the prompt, even in deep layers</h3>
-    <p>In deep layers <strong>the prompt stays easy to cache while a long generated answer does not</strong>. The model spends its heavy computation on writing the answer, not on re-reading the question.</p>
-    <figure>
-      <div class="plate">
-        <img src="mlp-cache-assets/layers.webp" width="1749" height="593" loading="lazy" alt="Cache hit rate per Transformer layer for image tokens, non-image prompt tokens and generated answer tokens. With answer plus evidence, answer tokens drop to a few percent in later layers while prompt tokens rise to about 40 percent.">
+    <details class="more" id="d-layers">
+      <summary>See where in the model the hits happen</summary>
+      <div class="more-body">
+        <p>Deep inside the model, the question stays easy to look up, while a long written answer does not. The model spends its real effort on writing the answer, and far less on re-reading the question.</p>
+        <figure>
+          <div class="plate">
+            <img src="mlp-cache-assets/layers.webp" width="1749" height="593" loading="lazy" alt="Cache hit rate per Transformer layer for image tokens, non-image prompt tokens and generated answer tokens. With answer plus evidence, answer tokens drop to a few percent in later layers while prompt tokens rise to about 40 percent.">
+          </div>
+          <figcaption>Share of tokens looked up in each of the 32 layers. In the right panel the model writes a longer answer: the words it writes (green triangles) are almost never looked up in the middle layers, while the question text (orange squares) is still looked up about 40% of the time near the end.</figcaption>
+        </figure>
       </div>
-      <figcaption>Hit rate per layer by token type, for short answers (left) and answers with evidence (right).</figcaption>
-    </figure>
+    </details>
+    <details class="more" id="d-budget">
+      <summary>See how memory and the error limit change the result</summary>
+      <div class="more-body">
+        <figure>
+          <div class="plate">
+            <img src="mlp-cache-assets/budget.webp" width="2400" height="862" loading="lazy" alt="Accuracy against cache hit rate on MME-Coarse and MMStar-Coarse for three error targets. Tighter targets stay near the uncached baseline at 8 to 25 percent hit rate; the loosest target reaches 30 to 37 percent hit rate with a few points lower accuracy.">
+          </div>
+          <figcaption>Every point is one cache. Further right means more lookups, higher means more accurate. The numbers are memory in GiB per layer, and the three colors are three error limits, from strict (blue circles) to loose (green triangles). More memory or a looser limit gives more lookups. The loosest caches pass 30% and lose a few points against the model without a cache (grey band).</figcaption>
+        </figure>
+      </div>
+    </details>
+
+    <p class="short"><span class="eyebrow">In short</span>Fixed wording and backgrounds get looked up. Whatever is new still gets computed.</p>
   </section>
 
   <section id="speed">
-    <h2>The Hard Part: Turning Hits into Speed</h2>
-    <p>Skipping GPU work does not automatically save wall-clock time. Hits are served from host memory, and <strong>routing and lookup have a fixed cost</strong>. If the GPU ends up waiting, nothing is gained.</p>
-    <blockquote>A cached layer pays off when <strong>hit rate × time saved per hit &gt; fixed cost of routing and lookup</strong>.</blockquote>
-    <ul>
-      <li><strong>Too few hits (&lt;10%):</strong> the overhead is larger than the saving. No speedup.</li>
-      <li><strong>Moderate (20–40%):</strong> the saving clearly beats the overhead.</li>
-      <li><strong>Very high (&gt;50%):</strong> on a fast GPU the CPU lookup becomes the bottleneck. Larger MLPs and slower hardware keep gaining.</li>
-    </ul>
-    <figure>
-      <div class="plate">
-        <img src="mlp-cache-assets/runtime.webp" width="2400" height="758" loading="lazy" alt="Left: timeline of one cached MLP call on an A100, where the CPU reconstructs cache hits while the GPU computes cache misses. Right: speedup against cache hit rate for A100 prefill, A100 decode and M5 Pro prefill; speedup rises with hit rate and is larger for bigger MLPs.">
+    <h2>Does looking up actually save time?</h2>
+    <p class="answer">On a laptop chip, clearly. On a data-center GPU, a little.</p>
+    <p>A lookup is not free. Every token has to be checked against the cache first, whether it hits or misses. If checking costs more than the hits save, the cache makes the model slower.</p>
+    <blockquote>A cached layer pays off when <strong>how often it hits × the time one hit saves</strong> is larger than <strong>the fixed cost of checking</strong>.</blockquote>
+    <p>That is why the hardware matters. The slower the MLP is on a machine, the more each hit saves:</p>
+    <figure class="narrow">
+      <div class="card">
+        <p class="legend">
+          <span><i class="m"></i>Run one MLP layer (a hit skips this)</span>
+          <span><i class="h"></i>Check the cache (every token pays this)</span>
+        </p>
+        <div class="rows">
+          <div class="row">
+            <span class="lab">Apple M5 Pro<small>laptop chip</small></span>
+            <div class="lines">
+              <div class="line" title="Apple M5 Pro: one MLP layer takes 1.00 ms per token"><i class="bar m" style="--v:1"></i><span class="val">1.00 ms</span></div>
+              <div class="line" title="Apple M5 Pro: checking the cache costs 0.08 ms per token"><i class="bar h" style="--v:.08"></i><span class="val">0.08 ms</span></div>
+            </div>
+          </div>
+          <div class="row">
+            <span class="lab">NVIDIA A100<small>data-center GPU</small></span>
+            <div class="lines">
+              <div class="line" title="NVIDIA A100: one MLP layer takes 0.25 ms per token"><i class="bar m" style="--v:.25"></i><span class="val">0.25 ms</span></div>
+              <div class="line" title="NVIDIA A100: checking the cache costs 0.04 ms per token"><i class="bar h" style="--v:.04"></i><span class="val">0.04 ms</span></div>
+            </div>
+          </div>
+        </div>
       </div>
-      <figcaption>Left: the CPU serves hits while the GPU runs misses. Right: speedup of one cached MLP against hit rate.</figcaption>
+      <figcaption>Time per layer for each token the model writes, one request at a time. On the M5 Pro most of the blue bar goes to reading the layer's 302 MB of weights from memory, and a hit skips all of it.</figcaption>
     </figure>
-    <p>Measured end to end on Qwen3.5-9B, decoding one request at a time:</p>
+    <p>Measured on the whole model while it writes its answer:</p>
     <div class="nums">
-      <div><b>1.20×</b><span>Apple M5 Pro, 1.2 GiB cache<br>0.56-point accuracy change</span></div>
-      <div><b>1.38×</b><span>Apple M5 Pro, about 8 GiB cache<br>about 3 points</span></div>
-      <div><b>1.09–1.15×</b><span>NVIDIA A100</span></div>
+      <div><b>1.20× <small>faster</small></b><span class="hw">Apple M5 Pro, smaller cache</span><span>60.6 → 50.7 ms per token</span><span>accuracy 91.25 → 90.69</span></div>
+      <div><b>1.38× <small>faster</small></b><span class="hw">Apple M5 Pro, larger cache</span><span>60.6 → 43.8 ms per token</span><span>accuracy 91.25 → 88.19</span></div>
+      <div><b>1.09–1.15× <small>faster</small></b><span class="hw">NVIDIA A100, both caches</span><span>16.2 → 14.9 and 14.0 ms per token</span><span>accuracy 91.53 → 90.14 and 88.89</span></div>
     </div>
+    <p class="note">Each compared with the same model without a cache, one request at a time. Accuracy is the share of those MME questions answered correctly, in percent. On the M5 Pro the smaller cache keeps about 1.2 GiB in memory and the larger one about 8 GiB.</p>
+    <p>The gain is largest when requests arrive one at a time. When many are processed together it fades, because the MLP has to run as soon as one of them misses.</p>
+
+    <details class="more" id="d-regimes">
+      <summary>See when a cache stops paying off</summary>
+      <div class="more-body">
+        <ul>
+          <li><strong>Under 10% hits:</strong> checking costs more than the hits save. No gain.</li>
+          <li><strong>20 to 40% hits:</strong> the saving clearly beats the cost.</li>
+          <li><strong>Over 50% hits:</strong> on a fast GPU the lookups themselves become the bottleneck. Bigger MLPs and slower chips keep gaining.</li>
+        </ul>
+        <figure>
+          <div class="plate">
+            <img src="mlp-cache-assets/runtime.webp" width="2400" height="758" loading="lazy" alt="Left: timeline of one cached MLP call on an A100, where the CPU reconstructs cache hits while the GPU computes cache misses. Right: speedup against cache hit rate for A100 prefill, A100 decode and M5 Pro prefill; speedup rises with hit rate and is larger for bigger MLPs.">
+          </div>
+          <figcaption>Left: inside one layer on the A100, the processor answers the hits while the graphics chip computes the misses. Right: one cached MLP on its own, for three MLP sizes. Above the dotted line is faster than no cache. More hits and bigger MLPs gain more.</figcaption>
+        </figure>
+        <p>One cost remains on the A100: reading the question, before the first word is written, takes 41 to 55 ms longer with the cache. The numbers above are for writing the answer.</p>
+      </div>
+    </details>
+
+    <p class="short"><span class="eyebrow">In short</span>Lookups win when hits are frequent and the calculation they replace is slow. Today that means a laptop-class chip answering one request at a time.</p>
   </section>
 
   <section id="next">
-    <h2>What's Next</h2>
+    <h2>What's next?</h2>
     <ol>
-      <li><strong>Applications.</strong> Workloads with many near-duplicate queries are the natural fit.</li>
-      <li><strong>Even hit rates across layers.</strong> Today some layers hit 10% and others 70%. We want every layer in the 20–40% range.</li>
-      <li><strong>Faster lookups.</strong> Better memory layout, parallel lookup channels and warm caches.</li>
+      <li><strong>Workloads that repeat a lot.</strong> Places where many near-identical questions arrive are the natural fit.</li>
+      <li><strong>Even hits across layers.</strong> Today some layers hit 10% of the time and others 70%. We want every layer between 20% and 40%.</li>
+      <li><strong>Cheaper lookups.</strong> A better memory layout, lookups that run in parallel, and popular entries kept ready.</li>
     </ol>
   </section>
 
@@ -558,7 +751,7 @@
     m = { l: 30, r: 10, t: 48, b: 34 };
     pw = W - m.l - m.r; ph = H - m.t - m.b;
     svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
-      'aria-label': 'Schematic: the MLP drawn as a curve over its input. Three shaded regions mark where the workload’s inputs pile up. In each, a short straight line approximates the curve. Inputs that land in a shaded region are answered at once from the stored line. Inputs elsewhere take longer and are computed by the original MLP.' });
+      'aria-label': 'Sketch: the MLP drawn as a curve over a single input. Three shaded neighborhoods mark where inputs pile up. In each, a short straight line stands in for the curve. Inputs that land in a shaded neighborhood are answered at once from the stored line. Inputs elsewhere take longer and are computed by the original MLP.' });
     var i, x, d;
     REG.forEach(function (r) { svg.appendChild(s('rect', { x: X(r[0]), y: m.t, width: X(r[1]) - X(r[0]), height: ph, fill: 'var(--hit-soft)' })); });
     d = 'M' + X(0) + ',' + Y(0);
@@ -573,12 +766,12 @@
     REG.forEach(function (r) {
       svg.appendChild(s('line', { x1: X(r[0]), y1: Y(f(r[0])), x2: X(r[1]), y2: Y(f(r[1])), stroke: 'var(--hit)', 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
     });
-    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 26, 'class': 't-hit' }, 'Cached regions'));
-    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 9 }, small ? 'inputs recur here' : 'inputs recur here, a stored piece answers'));
-    svg.appendChild(s('text', { x: X(1), y: m.t - 26, 'class': 't-miss', 'text-anchor': 'end' }, 'Everywhere else'));
+    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 26, 'class': 't-lab' }, 'Familiar neighborhoods'));
+    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 9 }, small ? 'inputs keep landing here' : 'inputs keep landing here, a stored piece answers'));
+    svg.appendChild(s('text', { x: X(1), y: m.t - 26, 'class': 't-lab', 'text-anchor': 'end' }, 'Everywhere else'));
     svg.appendChild(s('text', { x: X(1), y: m.t - 9, 'text-anchor': 'end' }, small ? 'the full MLP' : 'the full MLP computes'));
     svg.appendChild(s('text', { x: 12, y: m.t + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (m.t + ph / 2) + ')' }, 'MLP output'));
-    svg.appendChild(s('text', { x: m.l, y: H - 10 }, small ? 'MLP input (grey: how often it occurs)' : 'MLP input (grey: how often the workload lands there)'));
+    svg.appendChild(s('text', { x: m.l, y: H - 10 }, small ? 'MLP input (grey: how often it occurs)' : 'MLP input (grey: how often inputs land there)'));
     layer = s('g', {}); svg.appendChild(layer);
     host.replaceChildren(svg);
     tokens.forEach(function (t) { t.line = null; t.dot = null; });
