@@ -1,0 +1,403 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Huzheng's Graduation Plan</title>
+<style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css?family=Google+Sans&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans:wght@400;600;700&display=swap">
+<style>
+/* Layout: follows the Vibe Space project page. A sticky white bar with two page buttons, a centered title, then white and light-grey bands with content 960px wide. Light theme only, like the page it follows. */
+:root {
+  --bg: #ffffff; --soft: #f5f5f5; --fg: #4a4a4a; --strong: #363636; --muted: #7a7a7a; --line: #dbdbdb;
+  --both: #363636; --phd: #3273dc; --ms: #8a4baf; --job: #00947e;
+  --ok: #257942; --wait: #b86e00; --idle: #9a9a9a; --now: #f14668;
+  --band: rgba(10, 10, 10, 0.06);
+  --shadow: 0 0.5em 1em -0.125em rgba(10, 10, 10, 0.1), 0 0 0 1px rgba(10, 10, 10, 0.05);
+  --title: "Google Sans", "Noto Sans", Helvetica, Arial, sans-serif;
+  --sans: "Noto Sans", "Google Sans", Helvetica, Arial, sans-serif;
+}
+
+body { background: var(--bg); color: var(--fg); font-family: var(--title); font-size: 16px; line-height: 1.5; }
+body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); z-index: 30; background: var(--bg); }
+.wrap { max-width: 960px; margin: 0 auto; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+.sec { padding-block: 48px; }
+.sec.tint { background: var(--soft); }
+h1, h2, h3, p, ol, ul { margin: 0; }
+h1 { font-family: var(--title); font-weight: 600; font-size: clamp(32px, 6.5vw, 48px); line-height: 1.125; color: var(--strong); }
+h2 { font-family: var(--sans); font-weight: 600; font-size: clamp(26px, 4.6vw, 32px); line-height: 1.125; color: var(--strong); margin-bottom: 24px; }
+.sec.tint > .wrap:not(.two) > h2 { text-align: center; }
+.note { color: var(--muted); font-size: 15px; }
+.box { background: var(--bg); border-radius: 6px; box-shadow: var(--shadow); padding: 20px; }
+
+/* Page buttons */
+.tabs {
+  position: sticky; top: env(safe-area-inset-top, 0px); z-index: 20;
+  display: flex; flex-wrap: wrap; justify-content: center; gap: 10px;
+  padding-block: 10px; padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  background: var(--bg); box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+}
+.tabs a {
+  display: inline-flex; align-items: center; gap: 8px;
+  font-family: var(--sans); font-weight: 600; font-size: 16px; line-height: 1.5;
+  padding: 7px 22px; border-radius: 290486px; text-decoration: none;
+  color: var(--strong); background: var(--soft);
+}
+.tabs a:hover { background: #e6e6e6; }
+.tabs a[aria-current="page"] { background: var(--strong); color: #ffffff; }
+.tabs a:focus-visible { outline: 3px solid var(--phd); outline-offset: 2px; }
+.tabs svg { flex: none; }
+
+/* Header */
+.hero { padding-block: 44px 40px; text-align: center; }
+.who { font-size: 20px; margin-top: 14px; color: var(--fg); }
+.sum { font-size: 18px; max-width: 780px; margin: 20px auto 0; }
+.sum + .sum { margin-top: 8px; color: var(--muted); }
+.stops { list-style: none; padding: 0; margin-top: 44px; text-align: left; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); }
+.stops li { position: relative; border-top: 2px solid var(--line); padding: 18px 20px 0 0; }
+.stops li::before { content: ""; position: absolute; top: -7px; left: 0; width: 12px; height: 12px; border-radius: 50%; background: var(--strong); }
+.stops .when { display: block; font-family: var(--sans); font-weight: 700; font-size: 22px; line-height: 1.2; color: var(--strong); font-variant-numeric: tabular-nums; }
+.stops .what { display: block; font-family: var(--sans); font-weight: 600; color: var(--strong); margin-top: 3px; }
+.stops .why { display: block; color: var(--muted); font-size: 15px; margin-top: 5px; }
+.stops.five { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+.stops.five li { padding-right: 16px; }
+.stops.five .when { font-size: 20px; }
+
+/* Time chart */
+.scroll { overflow-x: auto; }
+.chart { min-width: 740px; --label-w: 228px; --date-w: 116px; font-size: 15px; }
+.g-head { display: grid; grid-template-columns: var(--label-w) var(--date-w) minmax(0, 1fr); height: 22px; }
+.g-months, .g-lane, .g-body { position: relative; }
+.g-month { position: absolute; top: 0; font-size: 13px; color: var(--muted); padding-left: 4px; white-space: nowrap; }
+.g-grid { position: absolute; top: 0; bottom: 0; left: calc(var(--label-w) + var(--date-w)); right: 0; pointer-events: none; }
+.g-line { position: absolute; top: 0; bottom: 0; width: 1px; background: #ededed; }
+.g-band { position: absolute; top: 0; bottom: 0; background: var(--band); }
+.g-now { position: absolute; top: 0; bottom: 0; width: 2px; margin-left: -1px; background: var(--now); }
+.g-mark { position: absolute; top: 0; bottom: 0; width: 0; border-left: 1.5px dashed var(--muted); }
+.g-row { position: relative; display: grid; grid-template-columns: var(--label-w) var(--date-w) minmax(0, 1fr); align-items: center; min-height: 30px; }
+.g-row[data-track="both"] { --c: var(--both); }
+.g-row[data-track="phd"] { --c: var(--phd); }
+.g-row[data-track="job"] { --c: var(--job); }
+.g-group { font-family: var(--sans); font-weight: 600; color: var(--c); margin-top: 10px; }
+.g-group span { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; }
+.g-group span::before { content: ""; width: 10px; height: 10px; border-radius: 50%; background: var(--c); }
+.g-when { color: var(--muted); font-size: 14px; white-space: nowrap; font-variant-numeric: tabular-nums; }
+.g-lane { height: 30px; }
+.g-bar { position: absolute; top: 10px; height: 10px; border-radius: 5px; background: var(--c); min-width: 5px; }
+.g-bar.soft { background: transparent; border: 1.5px dashed var(--c); box-sizing: border-box; }
+.g-point { position: absolute; top: 8px; width: 14px; height: 14px; margin-left: -7px; border-radius: 50%; background: var(--c); }
+.chart-note { margin-top: 16px; }
+
+/* Requests */
+.asks { display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr)); gap: 20px; align-items: start; }
+.asks > div { background: var(--bg); border-radius: 6px; box-shadow: var(--shadow); padding: 20px 22px; min-width: 0; }
+.asks h3 { font-family: var(--sans); font-size: 20px; font-weight: 600; color: var(--strong); padding-bottom: 8px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+.asks ol { padding-left: 20px; }
+.asks li { margin-bottom: 9px; }
+.asks-note { margin-top: 22px; text-align: center; }
+
+/* To do */
+.todo { list-style: none; max-width: 860px; margin: 0 auto; padding: 6px 24px; background: var(--bg); border-radius: 6px; box-shadow: var(--shadow); }
+.todo li { display: grid; grid-template-columns: 18px minmax(0, 1fr) auto; column-gap: 12px; padding: 13px 0; border-bottom: 1px solid #ededed; }
+.todo li:last-child { border-bottom: 0; }
+.todo .cb { width: 15px; height: 15px; margin-top: 5px; border: 2px solid var(--idle); border-radius: 3px; box-sizing: border-box; }
+.todo .t { font-family: var(--sans); font-weight: 600; color: var(--strong); }
+.todo .due { grid-column: 3; grid-row: 1; padding-left: 16px; white-space: nowrap; font-variant-numeric: tabular-nums; text-align: right; }
+.todo .n { grid-column: 2; color: var(--muted); font-size: 15px; margin-top: 2px; }
+
+/* Tracks */
+.track + .track { margin-top: 52px; }
+.track[data-track="phd"] { --c: var(--phd); }
+.track[data-track="ms"] { --c: var(--ms); }
+.track[data-track="job"] { --c: var(--job); }
+.track-head { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; padding-bottom: 10px; border-bottom: 1px solid var(--line); }
+.track-head h3 { font-family: var(--sans); font-weight: 600; font-size: 24px; line-height: 1.2; color: var(--strong); display: flex; align-items: baseline; gap: 10px; }
+.track-head h3::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.track-head .count { margin-left: auto; color: var(--muted); font-size: 15px; font-variant-numeric: tabular-nums; }
+.track-intro { margin-top: 12px; max-width: 76ch; }
+.rows { list-style: none; padding: 0; margin-top: 4px; }
+.row { display: grid; grid-template-columns: minmax(0, 1.15fr) 138px minmax(0, 1.7fr); gap: 2px 20px; padding: 11px 0; border-bottom: 1px solid #ededed; }
+.item { display: grid; grid-template-columns: 18px minmax(0, 1fr); column-gap: 10px; align-content: start; }
+.name { font-family: var(--sans); font-weight: 600; color: var(--strong); }
+.st { grid-column: 2; font-size: 14.5px; color: var(--muted); }
+.ic { width: 16px; height: 16px; margin-top: 4px; border-radius: 50%; box-sizing: border-box; display: flex; align-items: center; justify-content: center; font-style: normal; font-size: 11px; font-weight: 700; line-height: 1; color: #ffffff; }
+.is-done .ic { background: var(--ok); }
+.is-done .ic::before { content: "\2713"; }
+.is-done .st { color: var(--ok); }
+.is-now .ic { border: 2px solid var(--strong); }
+.is-now .ic::before { content: ""; width: 6px; height: 6px; border-radius: 50%; background: var(--strong); }
+.is-now .st { color: var(--strong); }
+.is-wait .ic { border: 2px solid var(--wait); }
+.is-wait .st { color: var(--wait); }
+.is-ask .ic { background: var(--wait); }
+.is-ask .ic::before { content: "?"; }
+.is-ask .st { color: var(--wait); }
+.is-todo .ic { border: 2px solid var(--idle); }
+.is-fixed .ic { background: var(--idle); }
+.date { font-variant-numeric: tabular-nums; }
+
+/* Choice and log */
+.two { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 44px; }
+.two > div { min-width: 0; }
+.checks { padding-left: 20px; margin-top: 10px; }
+.checks li { margin-bottom: 8px; }
+.checks + .note { margin-top: 12px; }
+.two p + p { margin-top: 12px; }
+.log { list-style: none; padding: 0; }
+.log li { display: grid; grid-template-columns: 62px minmax(0, 1fr); gap: 12px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+.log li:first-child { padding-top: 0; }
+.log .d { font-family: var(--sans); font-weight: 600; color: var(--strong); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.log.wide { margin-top: 16px; }
+.log.wide li { grid-template-columns: 96px minmax(0, 1fr); }
+.foot { padding-block: 22px 44px; text-align: center; }
+
+/* Thesis outline */
+.stops.six { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+.stops.six li { padding-right: 14px; }
+.stops.six .when { font-size: 20px; }
+.stops.six .what { font-size: 15.5px; line-height: 1.3; }
+.stops.six .why { font-size: 14px; }
+.proj { padding: 20px 0; border-bottom: 1px solid #ededed; }
+.proj h4 { margin: 0 0 10px; font-family: var(--sans); font-size: 20px; font-weight: 600; color: var(--strong); display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 12px; }
+.venue { font-family: var(--title); font-size: 15px; font-weight: 400; color: var(--muted); }
+.proj dl { margin: 0; display: grid; grid-template-columns: 78px minmax(0, 1fr); gap: 6px 16px; }
+.proj dt { font-family: var(--sans); color: var(--c); font-weight: 600; font-size: 15px; padding-top: 1px; }
+.proj dd { margin: 0; }
+
+@media (max-width: 860px) {
+  .stops.six, .stops.five { grid-template-columns: repeat(3, minmax(0, 1fr)); row-gap: 28px; }
+}
+@media (max-width: 680px) {
+  .tabs a { padding: 7px 16px; font-size: 15px; }
+  .who { font-size: 17px; }
+  .sum { font-size: 16.5px; }
+  .stops, .stops.five, .stops.six { grid-template-columns: minmax(0, 1fr); row-gap: 0; }
+  .stops li { border-top: 0; border-left: 2px solid var(--line); padding: 0 0 22px 22px; }
+  .stops li:last-child { padding-bottom: 0; }
+  .stops li::before { top: 8px; left: -7px; }
+  .row { grid-template-columns: minmax(0, 1fr); }
+  .date, .notes { padding-left: 28px; }
+  .todo { padding: 4px 16px; }
+  .todo li { grid-template-columns: 18px minmax(0, 1fr); }
+  .todo .due { grid-column: 2; grid-row: auto; padding-left: 0; text-align: left; font-size: 15px; }
+  .proj dl { grid-template-columns: minmax(0, 1fr); gap: 2px; }
+  .proj dd { margin-bottom: 8px; }
+}
+
+/* Thesis outline, written as prose */
+.prose { max-width: 720px; margin: 0 auto; font-size: 17.5px; line-height: 1.65; }
+.prose h2 { margin: 48px 0 18px; font-size: clamp(23px, 4.2vw, 29px); line-height: 1.2; display: flex; align-items: baseline; gap: 10px; }
+.prose h2:first-child { margin-top: 0; }
+.prose h2[data-line]::before { content: ""; flex: none; width: 12px; height: 12px; border-radius: 50%; background: var(--c); }
+.prose h2[data-line="1"] { --c: var(--phd); }
+.prose h2[data-line="2"] { --c: var(--job); }
+.prose p + p { margin-top: 16px; }
+.prose a { color: var(--phd); text-decoration: none; }
+.prose a:hover { text-decoration: underline; }
+.prose strong { font-family: var(--sans); font-weight: 600; color: var(--strong); }
+.prose a strong { color: inherit; }
+.stops.six li.l1::before { background: var(--phd); }
+.stops.six li.l2::before { background: var(--job); }
+@media (max-width: 680px) { .prose { font-size: 16.5px; } }
+</style>
+</head>
+<body>
+<nav class="tabs" aria-label="Pages">
+  <a href="#plan" data-tab="plan" aria-current="page"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M4 1h1.5v1.5h5V1H12v1.5h1.5A1.5 1.5 0 0 1 15 4v9.5a1.5 1.5 0 0 1-1.5 1.5h-11A1.5 1.5 0 0 1 1 13.5V4a1.5 1.5 0 0 1 1.5-1.5H4V1zM2.5 6v7.5h11V6h-11z"/></svg>Plan</a>
+  <a href="../thesis-outline/" target="_blank" rel="noopener"><svg viewBox="0 0 16 16" width="16" height="16" aria-hidden="true"><path fill="currentColor" fill-rule="evenodd" d="M3 1h7l3 3v11H3V1zm1.5 1.5v11h7V5H9V2.5H4.5zM6 7.5h4V9H6V7.5zm0 2.75h4v1.5H6v-1.5z"/></svg>Thesis outline</a>
+</nav>
+<header class="hero">
+  <div class="wrap">
+    <h1>Graduation plan</h1>
+    <p class="who">Huzheng · updated Dec 4, 2026</p>
+    <div data-view="plan">
+    <p class="sum">I am considering two paths: finishing the PhD by May 2027, or leaving with a master's degree in May 2027. I am working on the PhD path now and keeping the master's as a backup. I will make the choice in early April.</p>
+    <p class="sum">In both cases the degree has to come in May 2027, because of the H-1B timeline and the company's hiring cycle.</p>
+    <ol class="stops five">
+      <li><span class="when">By Dec 11</span><span class="what">Thesis committee</span><span class="why">Needed before the proposal. I am asking Prof. Shi for advice on who to invite.</span></li>
+      <li><span class="when">By Dec 18</span><span class="what">Research Qualifier</span><span class="why">Prof. Shi proposed Wed Dec 16 at 2 PM EST. Waiting for Prof. Gee and Prof. Gu. Needed for the PhD. I also plan to use it as the master's final exam.</span></li>
+      <li><span class="when">Jan 20–29</span><span class="what">Thesis proposal</span><span class="why">The proposal document goes to the committee two weeks before.</span></li>
+      <li><span class="when">Early April</span><span class="what">PhD or master's</span><span class="why">I decide which degree to take. The graduate office needs to know by around Apr 26. Deciding in early April leaves enough time.</span></li>
+      <li><span class="when">May 2027</span><span class="what">Degree</span><span class="why">Has to be May. The H-1B petition needs a finished degree, and the hiring cycle resets in August.</span></li>
+    </ol>
+    </div>
+  </div>
+</header>
+
+<div data-view="plan">
+
+<section class="sec">
+  <div class="wrap">
+    <h2>Timeline</h2>
+    <div class="scroll box">
+      <div class="chart" role="img" aria-label="Timeline from November 2026 to August 2027. Every item is also listed further down the page.">
+        <div class="g-head"><span></span><span></span><div class="g-months" id="g-months"></div></div>
+        <div class="g-body">
+          <div class="g-grid" id="g-grid">
+            <span class="g-band" data-start="2027-05-01" data-end="2027-05-31"></span>
+          </div>
+
+          <div class="g-row g-group" data-track="both"><span>Both paths</span></div>
+          <div class="g-row" data-track="both"><span>Research Qualifier</span><span class="g-when">by Dec 18</span><div class="g-lane"><span class="g-bar soft" data-start="2026-12-16" data-end="2026-12-18"></span></div></div>
+          <div class="g-row" data-track="both"><span>Decision: PhD or master's</span><span class="g-when">early April</span><div class="g-lane"><span class="g-bar soft" data-start="2027-04-01" data-end="2027-04-07"></span></div></div>
+          <div class="g-row" data-track="both"><span>Degree</span><span class="g-when">May</span><div class="g-lane"><span class="g-bar" data-start="2027-05-01" data-end="2027-05-31"></span></div></div>
+
+          <div class="g-row g-group" data-track="phd"><span>PhD</span></div>
+          <div class="g-row" data-track="phd"><span>Thesis outline</span><span class="g-when">Dec 3</span><div class="g-lane"><span class="g-point" data-start="2026-12-03"></span></div></div>
+          <div class="g-row" data-track="phd"><span>Advisor and committee</span><span class="g-when">by Dec 11</span><div class="g-lane"><span class="g-bar" data-start="2026-11-30" data-end="2026-12-11"></span></div></div>
+          <div class="g-row" data-track="phd"><span>Proposal document</span><span class="g-when">Jan 6–15</span><div class="g-lane"><span class="g-bar" data-start="2027-01-06" data-end="2027-01-15"></span></div></div>
+          <div class="g-row" data-track="phd"><span>Thesis proposal</span><span class="g-when">Jan 20–29</span><div class="g-lane"><span class="g-bar" data-start="2027-01-20" data-end="2027-01-29"></span></div></div>
+          <div class="g-row" data-track="phd"><span>Dissertation to committee</span><span class="g-when">by Apr 6</span><div class="g-lane"><span class="g-bar" data-start="2027-03-30" data-end="2027-04-06"></span></div></div>
+          <div class="g-row" data-track="phd"><span>Defense</span><span class="g-when">by Apr 27</span><div class="g-lane"><span class="g-bar" data-start="2027-04-20" data-end="2027-04-27"></span></div></div>
+          <div class="g-row" data-track="phd"><span>Deposit</span><span class="g-when">by May 7</span><div class="g-lane"><span class="g-point" data-start="2027-05-07"></span></div></div>
+
+          <div class="g-row g-group" data-track="job"><span>Offer and visa</span></div>
+          <div class="g-row" data-track="job"><span>Final interview</span><span class="g-when">Dec 7</span><div class="g-lane"><span class="g-point" data-start="2026-12-07"></span></div></div>
+          <div class="g-row" data-track="job"><span>H-1B registration</span><span class="g-when">March, expected</span><div class="g-lane"><span class="g-bar soft" data-start="2027-03-01" data-end="2027-03-31"></span></div></div>
+          <div class="g-row" data-track="job"><span>H-1B petition, if selected</span><span class="g-when">Apr–Jun</span><div class="g-lane"><span class="g-bar soft" data-start="2027-04-01" data-end="2027-06-30"></span></div></div>
+          <div class="g-row" data-track="job"><span>Hiring cycle resets</span><span class="g-when">August</span><div class="g-lane"><span class="g-bar" data-start="2027-08-01" data-end="2027-08-31"></span></div></div>
+        </div>
+      </div>
+    </div>
+    <p class="note chart-note">Dashed bars are dates that are not confirmed yet. The red line is today. May is shaded because the degree has to come then.</p>
+  </div>
+</section>
+
+<section class="sec tint">
+  <div class="wrap">
+    <h2>To do</h2>
+    <ul class="todo">
+      <li><i class="cb"></i><span class="t">Confirm the Research Qualifier time</span><span class="due">for Wed Dec 16</span><span class="n">Prof. Shi proposed 2 PM EST. Waiting for Prof. Gee and Prof. Gu, then I send the invitation and the announcement.</span></li>
+      <li><i class="cb"></i><span class="t">Final interview</span><span class="due">Mon Dec 7</span><span class="n">The offer letter comes after it.</span></li>
+      <li><i class="cb"></i><span class="t">Meet the graduate office</span><span class="due">Tue Dec 8</span><span class="n">OPT timing on the PhD path, the final exam for the master's, and the last date they can take my decision.</span></li>
+      <li><i class="cb"></i><span class="t">Get comments on the thesis outline</span><span class="due">by Dec 11</span><span class="n">From Prof. Shi and Prof. Gee, before I show it to possible committee members.</span></li>
+      <li><i class="cb"></i><span class="t">Settle advisor and committee roles</span><span class="due">by Dec 11</span><span class="n">Prof. Gee said one of Prof. Shi and him would be the advisor and the other would be on the committee.</span></li>
+      <li><i class="cb"></i><span class="t">Invite the thesis committee</span><span class="due">by Dec 11</span><span class="n">Prof. Witschey, Prof. Yu, and one more CIS faculty member. I am asking Prof. Shi who he would suggest.</span></li>
+      <li><i class="cb"></i><span class="t">Set a date for the thesis proposal</span><span class="due">for Jan 20–29</span><span class="n">With the committee, once it is set.</span></li>
+      <li><i class="cb"></i><span class="t">Write the proposal document</span><span class="due">Jan 6–15</span><span class="n">At least 10,000 words. It goes to the committee two weeks before the proposal.</span></li>
+      <li><i class="cb"></i><span class="t">Ask the company about the offer and the visa</span><span class="due">after Dec 7</span><span class="n">The offer for each degree, the H-1B lottery and when they need my materials, the latest date to tell them the degree, and EB-1B or PERM.</span></li>
+      <li><i class="cb"></i><span class="t">Ask Penn ISSS about the work permit and the DHS rule</span><span class="due"></span><span class="n">The work permit for the time between May and the H-1B start. Also whether the DHS rule would block leaving with the master's if it comes back.</span></li>
+    </ul>
+  </div>
+</section>
+
+<section class="sec">
+  <div class="wrap">
+
+    <div class="track" data-track="phd">
+      <div class="track-head"><h3>PhD</h3><span class="count">2 of 12 done</span></div>
+      <p class="track-intro">Plan from my meeting with Prof. Gee on Nov 30: thesis proposal in late January, defense in late April, degree in May.</p>
+      <ul class="rows">
+        <li class="row is-done"><div class="item"><i class="ic"></i><span class="name">Research Qualifier report</span><span class="st">done</span></div><div class="date">Nov 27</div><div class="notes">Sent to the committee.</div></li>
+        <li class="row is-wait"><div class="item"><i class="ic"></i><span class="name">Research Qualifier presentation</span><span class="st">waiting</span></div><div class="date">Dec 18 at the latest</div><div class="notes">Committee is Prof. Gu, Prof. Gee, and Prof. Shi. Moved from Dec 4, the last week of classes. Prof. Shi proposed Wed Dec 16 at 2 PM EST. Prof. Gee had said Dec 16 works best for him. Waiting for Prof. Gee and Prof. Gu to confirm the time.</div></li>
+        <li class="row is-wait"><div class="item"><i class="ic"></i><span class="name">Thesis outline</span><span class="st">waiting for comments</span></div><div class="date">Dec 3</div><div class="notes">What the thesis will cover, written as one story. The draft opens from the Thesis outline button at the top of this page. I am asking Prof. Shi for comments first, then I will show it to possible committee members.</div></li>
+        <li class="row is-wait"><div class="item"><i class="ic"></i><span class="name">Advisor</span><span class="st">waiting</span></div><div class="date">by Dec 11</div><div class="notes">Prof. Gee or Prof. Shi. One of them will be the advisor and the other will be on the committee. I am asking Prof. Shi which he prefers.</div></li>
+        <li class="row is-todo"><div class="item"><i class="ic"></i><span class="name">Thesis committee</span><span class="st">after the outline</span></div><div class="date">Dec 11 at the latest</div><div class="notes">I need 3 Penn faculty besides the advisor (at least 2 from CIS) and 1 external member. People I plan to ask once the outline is ready: Prof. Walter Witschey (Penn, outside CIS) and Prof. Stella Yu (Michigan, external). With Prof. Gee or Prof. Shi as the third member, I still need one more CIS faculty member. Nobody has been asked yet.</div></li>
+        <li class="row is-done"><div class="item"><i class="ic"></i><span class="name">School confirms the dates</span><span class="st">done</span></div><div class="date">Dec 3</div><div class="notes">The graduate office replied: for a May degree I have to defend by Apr 27 and deposit by May 7. They sent the proposal form and raised no problem with a proposal in late January. I meet with them on Dec 8 to go over the rest.</div></li>
+        <li class="row is-todo"><div class="item"><i class="ic"></i><span class="name">Proposal document</span><span class="st">not started</span></div><div class="date">Jan 6–15</div><div class="notes">At least 10,000 words. It goes to the committee 2 weeks before the proposal.</div></li>
+        <li class="row is-todo"><div class="item"><i class="ic"></i><span class="name">Thesis proposal</span><span class="st">not started</span></div><div class="date">Jan 20–29</div><div class="notes">The graduate office sent the proposal form on Dec 3.</div></li>
+        <li class="row is-todo"><div class="item"><i class="ic"></i><span class="name">M-space paper</span><span class="st">paper not started</span></div><div class="date">before the defense</div><div class="notes">The work left for the thesis. The code and its documentation are public in ncut-pytorch since Dec 3. The paper goes on arXiv before the defense.</div></li>
+        <li class="row is-todo"><div class="item"><i class="ic"></i><span class="name">Dissertation to committee</span><span class="st">not started</span></div><div class="date">by Apr 6</div><div class="notes">3 weeks before the defense.</div></li>
+        <li class="row is-todo"><div class="item"><i class="ic"></i><span class="name">Defense</span><span class="st">not started</span></div><div class="date">by Apr 27</div><div class="notes">Apr 27 is the last day to defend for a May degree.</div></li>
+        <li class="row is-todo"><div class="item"><i class="ic"></i><span class="name">Deposit and degree</span><span class="st">not started</span></div><div class="date">deposit by May 7</div><div class="notes">The deposit deadline for a May degree, from the graduate office.</div></li>
+      </ul>
+    </div>
+
+    <div class="track" data-track="ms">
+      <div class="track-head"><h3>Master's backup</h3><span class="count">2 of 5 done</span></div>
+      <p class="track-intro">To get the master's in May I would leave the PhD program. The graduate office confirmed on Dec 4 that I can do this during the spring and still get the master's in May, with no extra semester. If I stayed in the PhD program, the master's would wait until August.</p>
+      <ul class="rows">
+        <li class="row is-done"><div class="item"><i class="ic"></i><span class="name">Courses</span><span class="st">done</span></div><div class="date"></div><div class="notes">2 breadth, 4 depth, and 2 independent study courses, the same as for the PhD.</div></li>
+        <li class="row is-wait"><div class="item"><i class="ic"></i><span class="name">Final exam</span><span class="st">waiting</span></div><div class="date">Dec 18 at the latest</div><div class="notes">I plan to use the Research Qualifier. If it is not done, the graduate office said the breadth courses may count instead.</div></li>
+        <li class="row is-done"><div class="item"><i class="ic"></i><span class="name">Questions to the graduate office</span><span class="st">answered</span></div><div class="date">Dec 4</div><div class="notes">I can leave the PhD during the spring and still get the master's in May. The decision is due about three weeks before the spring term ends. I meet with the graduate office on Dec 8 and will confirm the exact date then.</div></li>
+        <li class="row is-todo"><div class="item"><i class="ic"></i><span class="name">Switch to the master's</span><span class="st">only if I choose it</span></div><div class="date">early April</div><div class="notes">The graduate office needs to know by around Apr 26. See “How I will choose” below.</div></li>
+        <li class="row is-ask"><div class="item"><i class="ic"></i><span class="name">Proof of degree for the visa</span><span class="st">to ask</span></div><div class="date">after May</div><div class="notes">When is the diploma issued? Is there an electronic one? If not, can I get a letter of completion? Same question for the PhD.</div></li>
+      </ul>
+    </div>
+
+    <div class="track" data-track="job">
+      <div class="track-head"><h3>Offer and visa</h3><span class="count">0 of 8 done</span></div>
+      <ul class="rows">
+        <li class="row is-now"><div class="item"><i class="ic"></i><span class="name">Final interview</span><span class="st">scheduled</span></div><div class="date">Mon Dec 7</div><div class="notes">The offer letter comes after it. Its date is not set yet.</div></li>
+        <li class="row is-ask"><div class="item"><i class="ic"></i><span class="name">Offer for each degree</span><span class="st">to ask</span></div><div class="date"></div><div class="notes">What the offer is with a PhD, and with a master's.</div></li>
+        <li class="row is-todo"><div class="item"><i class="ic"></i><span class="name">Offer letter</span><span class="st">not started</span></div><div class="date">date not set</div><div class="notes">Comes after the interview. It depends on which degree I get.</div></li>
+        <li class="row is-ask"><div class="item"><i class="ic"></i><span class="name">H-1B registration</span><span class="st">to ask</span></div><div class="date">March 2027, expected</div><div class="notes">I need to ask the company whether I am in, and when they need my materials.</div></li>
+        <li class="row is-ask"><div class="item"><i class="ic"></i><span class="name">H-1B petition, if selected</span><span class="st">to ask</span></div><div class="date">Apr–Jun 2027</div><div class="notes">The degree must be finished when the petition is filed. I need to ask the lawyer whether a letter of completion is enough.</div></li>
+        <li class="row is-ask"><div class="item"><i class="ic"></i><span class="name">Work permit between May and the H-1B start</span><span class="st">to ask</span></div><div class="date"></div><div class="notes">I need to ask Penn ISSS.</div></li>
+        <li class="row is-ask"><div class="item"><i class="ic"></i><span class="name">EB-1B / PERM</span><span class="st">to ask</span></div><div class="date"></div><div class="notes">Whether the degree matters.</div></li>
+        <li class="row is-fixed"><div class="item"><i class="ic"></i><span class="name">Hiring cycle</span><span class="st">fixed</span></div><div class="date">Aug 2027</div><div class="notes">It resets in August. My slot is in the current cycle.</div></li>
+      </ul>
+    </div>
+
+  </div>
+</section>
+
+<section class="sec tint">
+  <div class="wrap two">
+    <div>
+      <h2>How I will choose</h2>
+      <p>I will decide in early April whether to finish the PhD or leave with the master's. Until then I am working on the PhD.</p>
+      <p>One thing could move this earlier. A DHS rule for F-1 students, published in July 2026, does not let a graduate student change degree level, which would rule out leaving the PhD with a master's. A federal court set the rule aside on Nov 16, 2026, but the government can appeal. If the rule comes back, I will have to decide quickly.</p>
+      <p class="note">The graduate office needs the decision about three weeks before the spring term ends, around Apr 26. I will decide in early April to leave enough time. Leaving the PhD during the spring still gives me the master's in May, and the master's needs no extra semester.</p>
+    </div>
+    <div>
+      <h2>Log</h2>
+      <ul class="log">
+        <li><span class="d">Dec 4</span><span>The graduate office replied about the master's: I can leave the PhD during the spring and still get the master's in May, with no extra semester. Replaced the two checkpoints with one decision in early April. Prof. Shi proposed Wed Dec 16 at 2 PM EST for the Research Qualifier. Sent the committee a revised qualifier report.</span></li>
+        <li><span class="d">Dec 3</span><span>The graduate office replied: for a May degree, defend by Apr 27 and deposit by May 7. Booked a meeting with them for Dec 8. Thesis outline draft ready. The final interview is set for Mon Dec 7.</span></li>
+        <li><span class="d">Dec 1</span><span>Prof. Gee gave his times for the Research Qualifier: Wed Dec 16, or Dec 9 while he is traveling.</span></li>
+        <li><span class="d">Nov 30</span><span>Met with Prof. Gee. Plan: thesis proposal Jan 20–29, defense in late April. Followed up with the committee about the qualifier time, and with the graduate office. Moved the Research Qualifier off Dec 4, the last week of classes. Set two checkpoints for the PhD or master's choice: Dec 11 and Jan 29.</span></li>
+        <li><span class="d">Nov 27</span><span>Sent the Research Qualifier report to the committee.</span></li>
+        <li><span class="d">Nov 24</span><span>Asked the graduate office about the master's degree.</span></li>
+        <li><span class="d">Nov 18</span><span>Asked the committee for qualifier dates in December.</span></li>
+      </ul>
+    </div>
+  </div>
+</section>
+
+<div class="wrap foot">
+  <p class="note">The visa items are my current understanding. I am checking them with the company's lawyer and Penn ISSS.</p>
+</div>
+</div>
+
+<script>
+(function () {
+  var t0 = new Date(2026, 10, 15), t1 = new Date(2027, 8, 1), span = t1 - t0, day = 864e5;
+  function parse(s) { var p = s.split('-'); return new Date(+p[0], +p[1] - 1, +p[2]); }
+  function pct(d) { return (d - t0) / span * 100; }
+
+  document.querySelectorAll('[data-start]').forEach(function (el) {
+    var s = parse(el.dataset.start), e = parse(el.dataset.end || el.dataset.start);
+    el.style.left = pct(s) + '%';
+    if (!el.classList.contains('g-point') && !el.classList.contains('g-mark')) el.style.width = ((e - s + day) / span * 100) + '%';
+  });
+
+  var months = document.getElementById('g-months'), grid = document.getElementById('g-grid');
+  var names = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+  for (var m = new Date(2026, 11, 1); m < t1; m = new Date(m.getFullYear(), m.getMonth() + 1, 1)) {
+    var label = document.createElement('span');
+    label.className = 'g-month';
+    label.style.left = pct(m) + '%';
+    label.textContent = names[m.getMonth()] + (m.getMonth() === 0 ? " '27" : '');
+    months.appendChild(label);
+    var line = document.createElement('span');
+    line.className = 'g-line';
+    line.style.left = pct(m) + '%';
+    grid.appendChild(line);
+  }
+
+  var now = new Date();
+  if (now >= t0 && now <= t1) {
+    var mark = document.createElement('span');
+    mark.className = 'g-now';
+    mark.style.left = pct(now) + '%';
+    grid.appendChild(mark);
+  }
+})();
+
+</script>
+</body>
+</html>
