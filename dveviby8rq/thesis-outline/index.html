@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <meta name="description" content="Thesis outline of Huzheng Yang: what a vision model does inside when it looks at a photo.">
+  <meta name="keywords" content="Thesis, Vision Models, Interpretability, Brain Encoding Model, Normalized Cut, Manifold, CLIP, DINOv2, MAE">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Exploring the Internal Mechanisms of Vision Models</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎻</text></svg>">
+
+  <link href="https://fonts.googleapis.com/css?family=Google+Sans|Noto+Sans|Castoro"
+        rel="stylesheet">
+
+  <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/css/index.css">
+
+  <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script src="./static/js/index.js"></script>
+</head>
+<body>
+
+<!-- Section menu, always on top -->
+<nav id="toc-nav" class="toc-navbar">
+  <div class="toc-container">
+    <ul class="toc-menu">
+      <li><a href="#" class="toc-link"><i class="fas fa-home"></i>Overview</a></li>
+      <li><a href="#probe" class="toc-link"><i class="fas fa-search"></i>Probes</a></li>
+      <li><a href="#brain" class="toc-link"><i class="fas fa-brain"></i>The brain</a></li>
+      <li><a href="#bridge" class="toc-link"><i class="fas fa-link"></i>The bridge</a></li>
+      <li><a href="#layers" class="toc-link"><i class="fas fa-layer-group"></i>Layers</a></li>
+      <li><a href="#channels" class="toc-link"><i class="fas fa-th"></i>Channels</a></li>
+      <li><a href="#features" class="toc-link"><i class="fas fa-project-diagram"></i>Features</a></li>
+      <li><a href="#shape" class="toc-link"><i class="fas fa-bezier-curve"></i>Shape</a></li>
+      <li><a href="#computation" class="toc-link"><i class="fas fa-calculator"></i>Computation</a></li>
+      <li><a href="#next" class="toc-link"><i class="fas fa-forward"></i>What's next</a></li>
+    </ul>
+  </div>
+</nav>
+
+
+<section class="hero">
+  <div class="hero-body">
+    <div class="container is-max-desktop">
+      <div class="columns is-centered">
+        <div class="column has-text-centered">
+          <h1 class="title is-1 publication-title">Exploring the Internal Mechanisms of Vision Models</h1>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">
+              <a href="https://huzeyann.github.io" target="_blank">Huzheng Yang</a>
+            </span>
+          </div>
+          <div class="is-size-5 publication-authors">
+            <span class="author-block">University of Pennsylvania</span>
+          </div>
+          <div class="is-size-5 publication-venue" style="margin-top: 0.5rem;">PhD thesis outline · December 2026</div>
+          <p class="wip-note"><strong>Work in progress.</strong> This outline is an early look for prospective committee members. The final version comes in early January 2027.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- Opening -->
+<section id="teaser" class="blog-section" style="padding-top: 0.5rem;">
+  <div class="blog-prose">
+    <h2>What does a vision model do inside when it looks at a photo?</h2>
+    <p class="blog-lead">
+      A vision model can look at this photo and tell that a man is playing the violin.
+      On the way, the photo passes through 12 layers, and each layer rewrites the photo as a new set of numbers.
+      Nobody can say what layer 7 does.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-medium">
+    <div class="flow">
+      <div class="flow-step">
+        <div class="panel-label">A photo goes in</div>
+        <img src="./static/images/violinist.jpg" alt="Black-and-white photo of a man in a dark suit playing the violin in front of a plain wall. His face, both hands, the bow and the strings are clearly visible.">
+      </div>
+      <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+      <div class="flow-step" role="img" aria-label="Twelve blocks in a row for the twelve layers of a vision model, colored from blue for layer 1 to red for layer 12. Each block has a question mark under it.">
+        <div class="panel-label">12 layers</div>
+        <div class="layer-stack">
+          <span style="--c:#3b4cc0"></span><span style="--c:#5a78e4"></span><span style="--c:#7b9ff9"></span><span style="--c:#9ebeff"></span><span style="--c:#c0d4f5"></span><span style="--c:#dddcdc"></span><span style="--c:#f2cbb7"></span><span style="--c:#f7ac8e"></span><span style="--c:#ee8468"></span><span style="--c:#d65244"></span><span style="--c:#c0282f"></span><span style="--c:#b40426"></span>
+        </div>
+        <div class="layer-marks">
+          <span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span>
+        </div>
+        <div class="layer-axis"><span>layer 1</span><span>layer 12</span></div>
+      </div>
+      <div class="flow-arrow" aria-hidden="true">&rarr;</div>
+      <div class="flow-step">
+        <div class="panel-label">An answer comes out</div>
+        <div class="flow-answer">&ldquo;A man playing the violin.&rdquo;</div>
+      </div>
+    </div>
+    <figcaption>
+      The 12 layers are a vision model, such as CLIP.
+    </figcaption>
+  </figure>
+
+</section>
+
+
+<div class="part-label"><span>Part 1 · The brain as the reference</span></div>
+
+<!-- 1. Probes -->
+<section id="probe" class="blog-section">
+  <div class="blog-prose">
+    <h2>How do you find out what a layer does?</h2>
+    <p class="blog-answer">Give the model a task you understand, and see which layer does the task best.</p>
+    <p>
+      This test is called a probe.
+      Take a task whose meaning is clear, such as finding the edges in our photo: the bow, the strings, the outline of the face.
+      Train a small predictor on each of the 12 layers to find those edges.
+      If layer 4 predicts the edges best, layer 4 computes something like edges.
+      If layer 8 is best at recognizing the violinist's face, layer 8 computes something like faces.
+    </p>
+    <p>
+      One probe explains one function.
+      A model does far more than we have tasks for, and a probe only finds what somebody thought to test.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-medium">
+    <img src="./static/images/probe_violin.jpg" alt="Two plots of score against layer. The edge detection curve peaks at layer 4 and the face recognition curve at layer 8. Next to them, an edge map of the violinist photo and the same photo with a box around his face. On the right, a row of twelve layers from blue to red, with the edge map placed on layer 4 and the face image on layer 8." loading="lazy">
+    <figcaption>
+      <strong>Probing with two tasks.</strong>
+      Each curve is the score of one task across the 12 layers, and the star marks the best layer.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p class="in-short"><strong>In short</strong>A layer is explained by the tasks it predicts best. The hard part is having enough tasks.</p>
+  </div>
+</section>
+
+<!-- 2. The brain -->
+<section id="brain" class="blog-section">
+  <div class="blog-prose">
+    <h2>Where do enough tasks come from?</h2>
+    <p class="blog-answer">From the visual brain: about 38,000 tasks whose meaning is already known.</p>
+    <p>
+      People lay in an fMRI scanner and looked at thousands of photos.
+      For each photo, every point of the visual cortex gives one number: how strongly that point responded.
+      Predicting that number from a layer is one probing task, and the cortex has about 38,000 such points.
+    </p>
+    <p>
+      We know what the 38,000 tasks mean, because neuroscience has mapped the visual brain.
+      A photo passes through the visual brain in stages.
+      V1 comes first and responds to edges. Mid-level regions such as V4 come next.
+      The last regions respond to whole things: FFA to faces, EBA to bodies.
+    </p>
+    <p>
+      Take the violinist's face. The face reaches V1 as edges, like the bow and everything else in the photo.
+      Only FFA, at the end of the chain, responds to a face.
+      The stages run from simple to whole, the way a model runs from layer 1 to layer 12.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-medium">
+    <div class="brain-anim" data-sync-pair>
+      <video class="ba-grid" src="./static/videos/brain_regions_grid.mp4" poster="./static/images/brain_regions_grid.jpg" autoplay loop muted playsinline preload="auto" aria-label="A photo of a man holding a fish, next to seven color tiles labeled V1, V2, V3, V4, OPA, EBA and FFA. One tile after another gets a dark frame. The V1, V2 and V3 tiles show fine detail of the scene; the V4 tile is coarser; the OPA, EBA and FFA tiles are coarse blocks of color."></video>
+      <video class="ba-map" src="./static/videos/brain_regions_map.mp4" poster="./static/images/brain_regions_map.jpg" autoplay loop muted playsinline preload="auto" aria-label="The visual cortex of both hemispheres unfolded flat, colored and labeled by region: V1, V2 and V3 down the middle, V4 next to them, OPA, EBA, FFA and PPA toward the sides. In step with the tiles, the region whose tile is framed turns dark on the map."></video>
+    </div>
+    <figcaption>
+      <strong>One photo, region by region.</strong>
+      Left: a photo of a man holding a fish, and what each brain region responds to in it. Each tile is the region's image features, reduced to three numbers by PCA and shown as red, green and blue.
+      Right: the visual cortex unfolded flat and colored by region. Low-level regions run down the middle, high-level regions sit at the sides.
+      The region that turns dark on the map is the one framed on the left. The patterns get coarser from V1 to V4 to FFA.
+    </figcaption>
+  </figure>
+  <script>
+  /* play the two views of the brain figure together, frame for frame */
+  (function () {
+    document.querySelectorAll('[data-sync-pair]').forEach(function (box) {
+      var vs = Array.prototype.slice.call(box.querySelectorAll('video'));
+      if (vs.length < 2) return;
+      var lead = vs[0], ready = 0, started = false;
+      function start() {
+        if (started) return; started = true;
+        vs.forEach(function (w) { w.currentTime = 0; var p = w.play(); if (p && p.catch) p.catch(function () {}); });
+      }
+      vs.forEach(function (v) {
+        if (v.readyState >= 4) { if (++ready === vs.length) start(); return; }
+        v.addEventListener('canplaythrough', function once() {
+          v.removeEventListener('canplaythrough', once);
+          if (++ready === vs.length) start();
+        });
+      });
+      lead.addEventListener('timeupdate', function () {
+        vs.slice(1).forEach(function (v) {
+          var d = Math.abs(v.currentTime - lead.currentTime);
+          if (d > 0.2 && d < lead.duration - 0.2) v.currentTime = lead.currentTime;
+          if (v.paused && !lead.paused) { var p = v.play(); if (p && p.catch) p.catch(function () {}); }
+        });
+      });
+    });
+  })();
+  </script>
+
+  <div class="blog-prose">
+    <p class="in-short"><strong>In short</strong>The brain is 38,000 tasks with known meaning, in a known order from edges to faces.</p>
+  </div>
+</section>
+
+<!-- 3. The bridge -->
+<section id="bridge" class="blog-section">
+  <div class="blog-prose">
+    <h2>How does a point of the brain pick its layer?</h2>
+    <p class="blog-answer">A predictor learns each point's response from the model's layers, and each point keeps the layer that predicts its response best.</p>
+    <p>
+      The predictor is called a brain encoding model.
+      It takes a photo, passes the photo through the vision model, and predicts the response of every point of the cortex.
+    </p>
+    <p>
+      Each point could try all 12 layers and keep the best one.
+      We let training decide: every point holds one weight per layer, learned together with the prediction.
+      The weight settles on the layer that predicts that point best. That layer is the point's pick.
+    </p>
+    <p>
+      The picks can be trusted because the prediction is good.
+      This encoding model grew out of our Memory Encoding Model, which already gave each point its own layer weights.
+      The Memory Encoding Model won the Algonauts 2023 challenge on predicting brain responses to photos: 66.8 as a single model and 70.8 as an ensemble, against 63.5 for second place.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-medium">
+    <img src="./static/images/probe_voxels.jpg" alt="Four plots of score against layer, one per brain point, with best layers 4, 8, 7 and 6. On the left, the flat brain map colored by best layer floats above the row of twelve layers, and lines connect places on the map to the layers they pick: the middle of the map to blue early layers, the sides to red late layers." loading="lazy">
+    <figcaption>
+      <strong>Probing with the brain.</strong>
+      Right: four points of the cortex (voxels) and the layer that predicts each one best.
+      Left: the cortex colored by those picks. Lines join places on the brain to the layers they pick.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p class="in-short"><strong>In short</strong>Predict every point of the brain from the model. Each point's best layer is its pick.</p>
+    <p class="story-link">Full story: <a href="https://huzeyann.github.io/mem/" target="_blank">Memory Encoding Model</a></p>
+  </div>
+</section>
+
+<!-- 4. Layers -->
+<section id="layers" class="blog-section">
+  <div class="blog-prose">
+    <h2>What does each layer do?</h2>
+    <p class="blog-answer">What the brain regions that pick that layer do. CLIP's layers follow the brain's own order, and the layers of DINOv2 and MAE do not.</p>
+    <p>
+      Color every point of the cortex by the layer it picks, and the brain's map becomes a map of the model.
+      The encoding model was never told where V1 or FFA is.
+    </p>
+    <p>
+      CLIP is a model trained to match images with captions.
+      In CLIP's map, V1 picks the early layers, and the face and body regions pick the last ones.
+      So CLIP's early layers do V1's kind of work, and CLIP's last layers do the work of FFA and EBA.
+      On the violinist, CLIP finds edges first, all over the photo, and a face and a body at the end.
+    </p>
+    <p>
+      The same 12 layers trained another way give another map.
+      DINOv2 and MAE both learn partly by filling in hidden patches of an image, and their layers do not follow the brain's order.
+      A small part around V1 still picks early layers. Nearly every other region picks the same few late layers, the face and body regions included.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="story-panels">
+      <div class="story-panel">
+        <div class="story-tag">Known</div>
+        <div class="story-title">The visual brain</div>
+        <div class="story-art">
+          <img src="./static/images/brain_regions.jpg" alt="The visual cortex of both hemispheres, unfolded into a flat sheet. Each region has its own color and label: V1, V2 and V3 in the middle, V4 next to them, EBA, FFA and others toward the sides. An arrow on top reads low-level in the middle and high-level at both sides." loading="lazy">
+        </div>
+        <div class="story-note"><strong>V1</strong> edges · <strong>EBA</strong> bodies · <strong>FFA</strong> faces</div>
+      </div>
+      <div class="story-panel">
+        <div class="story-tag">Unknown</div>
+        <div class="story-title">A vision model</div>
+        <div class="story-art" role="img" aria-label="Twelve blocks in a row for the twelve layers, colored from blue for layer 1 to red for layer 12. Each block has a question mark under it.">
+          <div class="layer-stack">
+            <span style="--c:#3b4cc0"></span><span style="--c:#5a78e4"></span><span style="--c:#7b9ff9"></span><span style="--c:#9ebeff"></span><span style="--c:#c0d4f5"></span><span style="--c:#dddcdc"></span><span style="--c:#f2cbb7"></span><span style="--c:#f7ac8e"></span><span style="--c:#ee8468"></span><span style="--c:#d65244"></span><span style="--c:#c0282f"></span><span style="--c:#b40426"></span>
+          </div>
+          <div class="layer-marks">
+            <span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span><span>?</span>
+          </div>
+          <div class="layer-axis"><span>layer 1</span><span>layer 12</span></div>
+        </div>
+        <div class="story-note">What does each layer do?</div>
+      </div>
+      <div class="story-panel is-bridge">
+        <div class="story-tag">The bridge</div>
+        <div class="story-title">Each point of the brain picks its layer</div>
+        <div class="story-art">
+          <img src="./static/images/clip_layers.jpg" alt="The same flat map of the cortex, now colored by layer for CLIP. V1, V2 and V3 in the middle are blue. EBA, FFA and the other regions at the sides are orange to dark red." loading="lazy">
+        </div>
+        <div class="story-note">CLIP. Blue: early layers. Red: late layers.</div>
+      </div>
+    </div>
+    <div class="blog-stack" style="margin-top: 1.5rem;">
+      <div class="blog-stack-item">
+        <small class="scroll-hint">swipe sideways to see all three</small>
+        <div class="blog-scroll"><img src="./static/images/layers_three_models.jpg" alt="The same kind of map for DINOv2, MAE and MoCo v3, colored from blue for layer 1 to red for layer 12. DINOv2 has the region outlines and a blue strip at V1. DINOv2 and MAE are mostly orange. MoCo v3 is bright red at the sides." loading="lazy"></div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>The brain explains the model.</strong>
+      Compare the brain's map with CLIP's: where the brain's map shows V1, CLIP's map is blue, and where the brain's map shows EBA and FFA, CLIP's map is red.
+      Last row: DINOv2, MAE and MoCo v3. DINOv2 and MAE do not run from blue at V1 to red at EBA and FFA: almost the whole map is one orange.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p class="in-short"><strong>In short</strong>A layer does what the regions that pick it do. CLIP's layers follow the brain's order, and DINOv2's and MAE's do not.</p>
+    <p class="story-link">Full story: <a href="https://huzeyann.github.io/BrainDecodesDeepNets/" target="_blank">Brain Decodes Deep Nets</a></p>
+  </div>
+</section>
+
+<!-- 5. Channels -->
+<section id="channels" class="blog-section">
+  <div class="blog-prose">
+    <h2>A layer is still coarse. What is inside it?</h2>
+    <p class="blog-answer">Hundreds of channels that mean nothing on their own. Translated into the brain's space, each one gets a meaning.</p>
+    <p>
+      A layer describes each small patch of a photo with hundreds of numbers, called channels.
+      Every layer of every model has its own channels: channel 100 of CLIP has nothing to do with channel 100 of DINOv2, and neither has a name.
+    </p>
+    <p>
+      Models can be translated into each other without the brain.
+      Map every layer into one shared space where the layers agree, and the layers can be compared.
+      But the shared channels still mean nothing.
+    </p>
+    <p>
+      AlignedCut translates into the brain's space instead.
+      Every layer of every model gets its own translation, and one readout from the shared space has to predict the brain's response.
+      Each shared channel is then tied to the brain regions it drives, and neuroscience already knows what those regions do:
+      V1 edges, FFA faces, PPA places.
+      A channel that drives FFA is about faces, whichever model it came from.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="align-compare">
+      <div class="align-panel">
+        <div class="story-tag">Without the brain</div>
+        <div class="align-flow">
+          <div class="align-models">
+            <span>CLIP · layer 5</span><span>DINOv2 · layer 6</span><span>MAE · layer 8</span>
+          </div>
+          <div class="align-arrow" aria-hidden="true"><b>&rarr;</b><small>translated into each other</small></div>
+          <div class="align-space">
+            <div class="align-space-title">Shared channels</div>
+            <div class="channel-row">
+              <span class="ch is-blank">?</span><span class="ch is-blank">?</span><span class="ch is-blank">?</span><span class="ch is-blank">?</span><span class="ch is-blank">?</span>
+            </div>
+          </div>
+          <div class="align-end">
+            <p>The models can be compared, but no channel means anything.</p>
+          </div>
+        </div>
+      </div>
+      <div class="align-panel is-brain">
+        <div class="story-tag">With the brain: AlignedCut</div>
+        <div class="align-flow">
+          <div class="align-models">
+            <span>CLIP · layer 5</span><span>DINOv2 · layer 6</span><span>MAE · layer 8</span>
+          </div>
+          <div class="align-arrow" aria-hidden="true"><b>&rarr;</b><small>one translation per layer</small></div>
+          <div class="align-space">
+            <div class="align-space-title">Shared channels</div>
+            <div class="channel-row">
+              <span class="ch">V1<small>edges</small></span><span class="ch">V4<small>mid-level</small></span><span class="ch">EBA<small>bodies</small></span><span class="ch">FFA<small>faces</small></span><span class="ch">PPA<small>places</small></span>
+            </div>
+          </div>
+          <div class="align-arrow" aria-hidden="true"><b>&rarr;</b><small>one readout for all layers</small></div>
+          <div class="align-end align-brain">
+            <img src="./static/images/brain_regions.jpg" alt="The flat map of the visual cortex, colored and labeled by region." loading="lazy">
+            <span>Brain response</span>
+          </div>
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>What the brain adds.</strong>
+      Top: layers translated into each other line up, but their shared channels have no names.
+      Bottom: one readout predicts the brain from every layer, so each shared channel is tied to the regions it drives.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      To see what a layer holds in the brain's space, we group the patches of the photos by the layer's channels, without telling the method what to look for.
+      Every patch is a point, linked to the patches whose channels are similar, and a classic method, Normalized Cut, finds the groups in the graph.
+      Patches from a thousand photos, every layer and all three models go into one graph.
+      A group that keeps coming back across photos, layers and models is a concept the models hold.
+    </p>
+    <p>
+      We show the groups as colors.
+      Normalized Cut gives every patch a few numbers, the eigenvectors, and patches in one group get similar numbers.
+      t-SNE compresses the eigenvectors to three numbers per patch, which we use as red, green and blue.
+      So patches in one group get the same color, the more alike two patches are the closer their colors, and a color means the same thing in every photo, layer and model.
+    </p>
+    <p>
+      The first concept to appear is figure and ground.
+      In the middle layers of CLIP, DINOv2 and MAE (layers 5, 6 and 8), patches on objects fall into one group, whatever the object is, and the patches around the objects into another.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-plot">
+    <div class="cut-grid">
+      <div class="cut-head">Photo</div>
+      <div class="cut-head">CLIP<small>layer 5</small></div>
+      <div class="cut-head">DINOv2<small>layer 6</small></div>
+      <div class="cut-head">MAE<small>layer 8</small></div>
+      <img src="./static/images/cut_goose_photo.jpg" alt="Photo of a goose facing the camera." loading="lazy">
+      <img src="./static/images/cut_goose_clip.png" alt="The goose photo as a grid of colored patches from CLIP layer 5. The goose is light blue and the background gray and brown." loading="lazy">
+      <img src="./static/images/cut_goose_dino.png" alt="The same grid from DINOv2 layer 6. The goose is light blue and the background purple." loading="lazy">
+      <img src="./static/images/cut_goose_mae.png" alt="The same grid from MAE layer 8. The goose is blue and the background red." loading="lazy">
+      <img src="./static/images/cut_dog_photo.jpg" alt="Photo of a person kneeling in a room and holding a white dog." loading="lazy">
+      <img src="./static/images/cut_dog_clip.png" alt="The photo as colored patches from CLIP layer 5. The person and the dog are light blue and the room green." loading="lazy">
+      <img src="./static/images/cut_dog_dino.png" alt="The same grid from DINOv2 layer 6. The person and the dog are light blue and the room green and brown." loading="lazy">
+      <img src="./static/images/cut_dog_mae.png" alt="The same grid from MAE layer 8. The person and the dog are blue and the room green and pink." loading="lazy">
+      <img src="./static/images/cut_turtle_photo.jpg" alt="Photo of a turtle held up in front of dry grassland." loading="lazy">
+      <img src="./static/images/cut_turtle_clip.png" alt="The photo as colored patches from CLIP layer 5. The turtle is light blue and the background brown and blue-gray." loading="lazy">
+      <img src="./static/images/cut_turtle_dino.png" alt="The same grid from DINOv2 layer 6. The turtle is light blue and the background brown and purple." loading="lazy">
+      <img src="./static/images/cut_turtle_mae.png" alt="The same grid from MAE layer 8. The turtle is solid blue and the background pink and olive." loading="lazy">
+    </div>
+    <figcaption>
+      <strong>Figure and ground, grouped by three models.</strong>
+      Each row is one photo and its patches, colored by group.
+      The color is the top eigenvectors of Normalized Cut, compressed to three numbers by t-SNE and shown as red, green and blue.
+      The goose, the person with the dog and the turtle come out in one color: light blue in CLIP and DINOv2, a darker blue in MAE.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The brain says what the two groups are.
+      In our photo, one group would be the person and the violin, and the other the wall and the piano.
+      Foreground patches activate the early regions and the face region and quiet the regions for places, and background patches do the reverse.
+      The three models were trained in different ways, and the brain reads the same split in all three.
+      In CLIP, the foreground splits into kinds of objects a few layers later.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-medium">
+    <div class="fgbg-pair">
+      <div class="fgbg-card">
+        <div class="fgbg-photo">
+          <div class="story-tag">Foreground</div>
+          <div class="story-title">The person and violin</div>
+          <img src="./static/images/violin_fg_patches.jpg" alt="The violinist photo cut into a grid of patches. The patches on the person and the violin are shown in full, and the patches on the wall and the piano are faded." loading="lazy">
+        </div>
+        <div class="fgbg-arrow" aria-hidden="true">&rarr;</div>
+        <div class="fgbg-maps">
+          <div class="cut-head">CLIP<small>layer 5</small></div>
+          <div class="cut-head">DINOv2<small>layer 6</small></div>
+          <div class="cut-head">MAE<small>layer 8</small></div>
+          <img src="./static/images/map_fg_clip.jpg" alt="Brain map for foreground patches in CLIP layer 5: deep blue at the top and bottom of the outer sides, red patches in the middle." loading="lazy">
+          <img src="./static/images/map_fg_dino.jpg" alt="Brain map for foreground patches in DINOv2 layer 6: the same layout, blue at the outer sides and red in the middle." loading="lazy">
+          <img src="./static/images/map_fg_mae.jpg" alt="Brain map for foreground patches in MAE layer 8: again blue at the outer sides and red in the middle." loading="lazy">
+        </div>
+      </div>
+      <div class="fgbg-card">
+        <div class="fgbg-photo">
+          <div class="story-tag">Background</div>
+          <div class="story-title">The wall and the piano</div>
+          <img src="./static/images/violin_bg_patches.jpg" alt="The same photo with the patches on the wall and the piano shown in full, and the patches on the person and the violin faded." loading="lazy">
+        </div>
+        <div class="fgbg-arrow" aria-hidden="true">&rarr;</div>
+        <div class="fgbg-maps">
+          <div class="cut-head">CLIP<small>layer 5</small></div>
+          <div class="cut-head">DINOv2<small>layer 6</small></div>
+          <div class="cut-head">MAE<small>layer 8</small></div>
+          <img src="./static/images/map_bg_clip.jpg" alt="Brain map for background patches in CLIP layer 5: pale red at the outer sides, pale blue in the middle." loading="lazy">
+          <img src="./static/images/map_bg_dino.jpg" alt="Brain map for background patches in DINOv2 layer 6: pale, with light blue in the middle." loading="lazy">
+          <img src="./static/images/map_bg_mae.jpg" alt="Brain map for background patches in MAE layer 8: pale red at the sides, light blue in the middle." loading="lazy">
+        </div>
+      </div>
+    </div>
+    <div class="fgbg-key">
+      <span class="fgbg-key-name">Average brain response</span>
+      <span>&minus;10</span><span class="fgbg-key-bar" aria-hidden="true"></span><span>+10</span>
+    </div>
+    <figcaption>
+      <strong>Figure and ground in three models, read on the brain.</strong>
+      Photos: the two groups on our photo.
+      Maps: the average brain response to foreground patches and to background patches, over many labeled photos.
+      Across a row, the three models give maps that look alike.
+      Red is activation and blue is suppression. The early regions run down the middle of each map, and the place regions OPA and PPA sit at the top and bottom of the outer sides.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p class="in-short"><strong>In short</strong>Translated into the brain's space, every channel means something neuroscience already explains. Grouping finds the concepts a layer holds, and the brain says what the concepts are. Models trained in different ways hold the same concepts.</p>
+    <p class="story-link">Full story: <a href="https://huzeyann.github.io/AlignedCut/" target="_blank">AlignedCut</a></p>
+  </div>
+</section>
+
+
+<div class="part-label"><span>Part 2 · The model's own features</span></div>
+
+<!-- 6. Own features -->
+<section id="features" class="blog-section">
+  <div class="blog-prose">
+    <h2>Brain recordings are few. What can a model's features tell us on their own?</h2>
+    <p class="blog-answer">Which pieces belong together, from coarse to fine. One graph cut groups the pieces of any input, for any model.</p>
+    <p>
+      Reading a model on the brain takes recordings of people looking at the same input, and good recordings are few and hard to collect.
+      But in the last section, the brain said what the two groups were.
+      The step that found the groups uses nothing but features: link the similar patches, then cut the graph.
+    </p>
+    <p>
+      The grouping step runs on the raw features of any model, and on any input.
+      Link each piece of the input to the pieces with similar features: a face to other faces, a wall to other walls.
+      Normalized Cut gives every piece a short list of numbers, the eigenvectors, and pieces that belong together get nearby numbers.
+      The first numbers separate the big groups, and the next numbers split the big groups into smaller ones.
+    </p>
+    <p>
+      To look at the numbers, we compress each piece's numbers to three with t-SNE and use the three as red, green and blue.
+      Pieces with nearby numbers get nearly the same color, so pieces of one color form a <strong>group</strong>.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="group-trio">
+      <div>
+        <div class="group-plate"><img src="./static/images/group_photos.gif" alt="Animation: six photos of a guitar player taken from different sides. Patches are grouped into nested regions, each shown in one color: the player, his guitar and the floor are found in every photo." loading="lazy"></div>
+        <p class="group-label">Photos</p>
+      </div>
+      <div>
+        <div class="group-plate"><video src="./static/videos/group_video.mp4" autoplay loop muted playsinline preload="metadata" aria-label="Video frames and their grouping into regions, colored consistently over time."></video></div>
+        <p class="group-label">Video</p>
+      </div>
+      <div>
+        <div class="group-plate"><img src="./static/images/group_text.webp" alt="A code snippet whose pieces are colored by group. Similar pieces such as numbers or the word image share a color." loading="lazy"></div>
+        <p class="group-label">Text</p>
+      </div>
+    </div>
+    <figcaption>
+      <strong>Groups read off the model's own features.</strong>
+      Video and Text: each piece is colored by its eigenvectors, compressed to three numbers by t-SNE and shown as red, green and blue, so one color is one group.
+      Photos: six views of a guitar player in one graph. The group under the pointer lights up in all six.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      Everything goes into one graph, so a color means the same thing everywhere: in the figure, the player has one color in every photo.
+      So the graph is large: a million pieces have a trillion pairs, too many to store.
+      Our open-source library <a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut-pytorch</a> solves the cut on about ten thousand well-spread pieces and passes the result on to the rest, a million in under a second on one GPU.
+    </p>
+    <p class="in-short"><strong>In short</strong>Link similar features into a graph and cut it. Every piece of the input gets a group, with no brain data.</p>
+    <p class="story-link">Full story: <a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut-pytorch documentation</a></p>
+  </div>
+</section>
+
+<!-- 7. Shape -->
+<section id="shape" class="blog-section">
+  <div class="blog-prose">
+    <h2>The cut describes only the photos it was given. What lies between two photos?</h2>
+    <p class="blog-answer">Images that keep what the two photos share. A straight line in the graph coordinates passes through such images, and a straight line in the model's own space does not. Real images fill a thin, curved part of the space.</p>
+    <p>
+      The eigenvectors of the cut do more than color the patches.
+      Each eigenvector gives every patch a number, and together the numbers place the patch at a point in a small space: its <strong>graph coordinates</strong>.
+      Two patches are close in the graph coordinates when the model treats them as alike.
+      In one graph on the patches of the violinist and the guitarist, the first coordinate is high on the instrument in both photos, the second on the arms and hands, and the third on the face.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-plot">
+    <div class="cut-grid coord-grid">
+      <div class="cut-head">Photo</div>
+      <div class="cut-head">Coordinate 1</div>
+      <div class="cut-head">Coordinate 2</div>
+      <div class="cut-head">Coordinate 3</div>
+      <img src="./static/images/violinist.jpg" alt="The violinist photo." loading="lazy">
+      <img src="./static/images/coord_violin_1.jpg" alt="The violinist photo as a grid of patches, colored by the first graph coordinate. The violin is red and everything else blue." loading="lazy">
+      <img src="./static/images/coord_violin_2.jpg" alt="The same grid colored by the second coordinate. The arms and hands are red, the violin deep blue." loading="lazy">
+      <img src="./static/images/coord_violin_3.jpg" alt="The same grid colored by the third coordinate. The face is red, and so is the hand on the violin's neck." loading="lazy">
+      <img src="./static/images/guitarist.jpg" alt="The guitarist photo." loading="lazy">
+      <img src="./static/images/coord_guitar_1.jpg" alt="The guitarist photo as a grid of patches, colored by the first graph coordinate. The guitar is red and everything else blue." loading="lazy">
+      <img src="./static/images/coord_guitar_2.jpg" alt="The same grid colored by the second coordinate. The arms and hands are red, the guitar deep blue." loading="lazy">
+      <img src="./static/images/coord_guitar_3.jpg" alt="The same grid colored by the third coordinate. The face is red, and so is the hand on the guitar's neck." loading="lazy">
+      <div class="fgbg-key coord-key">
+        <span class="fgbg-key-name">Coordinate value</span>
+        <span>low</span><span class="fgbg-key-bar" aria-hidden="true"></span><span>high</span>
+      </div>
+    </div>
+    <figcaption>
+      <strong>The first three graph coordinates of the two photos.</strong>
+      Each patch is colored by its value, red high and blue low.
+      One graph holds the patches of both photos, so a coordinate means the same thing in each.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      If these coordinates show how the model arranges images, a straight line from one photo to the other should pass through images that make sense.
+      A toy example, points in a plane, shows why.
+      The graph coordinates of the points come from a graph that links nearby points, so the coordinates change smoothly along each band and differ across the gap between the bands.
+      A straight line from A to B in these coordinates, mapped back to the plane, runs along the band around the bend.
+      The straight line in the plane cuts across.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="toy-card">
+      <p class="toy-head">Graph coordinates of the points</p>
+      <div class="toy-maps">
+        <figure><img src="./static/images/toy_coord_1.jpg" alt="The points over a background colored by the first graph coordinate: red over the left band, blue over the right band." loading="lazy"><span>Coordinate 1</span></figure>
+        <figure><img src="./static/images/toy_coord_2.jpg" alt="The same points colored by the second coordinate: red at both outer ends, blue along the bottom of the right band." loading="lazy"><span>Coordinate 2</span></figure>
+        <figure><img src="./static/images/toy_coord_3.jpg" alt="The same points colored by the third coordinate: red at the lower left end and along the bottom, blue along the top of the arch." loading="lazy"><span>Coordinate 3</span></figure>
+      </div>
+      <div class="fgbg-key coord-key">
+        <span class="fgbg-key-name">Coordinate value</span>
+        <span>low</span><span class="fgbg-key-bar" aria-hidden="true"></span><span>high</span>
+      </div>
+      <div class="toy-pair">
+        <div>
+          <p class="toy-head">In the graph coordinates</p>
+          <div class="toy-plot">
+            <img src="./static/images/toy_coords_axes.png" alt="The same points plotted in their first three graph coordinates, on 3D axes labeled coordinate 1, 2 and 3. The points form a bent line. The path from A to B runs straight along one arm of it, colored from red at A to blue at B." loading="lazy">
+            <svg viewBox="0 0 471 480" aria-hidden="true">
+              <text x="340" y="152">A</text>
+              <text x="194" y="324" text-anchor="end">B</text>
+              <text class="toy-axis" text-anchor="middle" transform="translate(170 450) rotate(8.6)">Coordinate 1</text>
+              <text class="toy-axis" text-anchor="middle" transform="translate(432 318) rotate(-69)">Coordinate 2</text>
+              <text class="toy-axis" text-anchor="middle" transform="translate(448 140) rotate(-90)">Coordinate 3</text>
+            </svg>
+          </div>
+        </div>
+        <div>
+          <p class="toy-head">Back in the plane</p>
+          <div class="toy-plot">
+            <img src="./static/images/toy_plane.png" alt="Gray points in a plane forming two interleaved curved bands. A is at the lower left end of one band, B at the inner end of its arch. A dashed straight line from A to B leaves the band and cuts across the middle. A row of dots colored from red at A to blue at B climbs the band and follows its arch to B." loading="lazy">
+            <svg viewBox="0 0 509 509" aria-hidden="true">
+              <line class="toy-straight" x1="47" y1="377" x2="310" y2="209"/>
+              <text x="47" y="438" text-anchor="middle">A</text>
+              <text x="342" y="216">B</text>
+            </svg>
+          </div>
+        </div>
+      </div>
+      <p class="toy-key">
+        <span><i class="k-path"></i>Straight line in the graph coordinates</span>
+        <span><i class="k-straight"></i>Straight line in the plane</span>
+      </p>
+    </div>
+    <figcaption>
+      <strong>Points in a plane.</strong>
+      Top: each point colored by one of its first three graph coordinates, red high and blue low.
+      Bottom left: the points placed by these three numbers. The path from A to B (red to blue) is a straight line in these coordinates.
+      Bottom right: mapped back to the plane, the same path follows the band around the bend, and the straight line in the plane (dashed) cuts across.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      On the two photos, the straight line through the model's own space gives blurred or distorted images.
+      The straight line in the graph coordinates, mapped back step by step, passes through images that make sense.
+      Halfway along, the man plucks a small, round-bodied instrument, roughly a lute.
+      Neither photo contains a lute.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="blend-wrap">
+      <div class="blend-strip">
+        <figure>
+          <img src="./static/images/violinist.jpg" alt="The violinist photo.">
+          <span>Violinist</span>
+        </figure>
+        <figure class="is-new">
+          <img src="./static/images/lute.jpg" alt="Generated black-and-white image of a man in a dark suit plucking a small, round-bodied string instrument held like a guitar." loading="lazy">
+          <span>In between: a lute</span>
+        </figure>
+        <figure>
+          <img src="./static/images/guitarist.jpg" alt="Color photo of a seated man in a dark suit playing a classical guitar in front of a pink wall." loading="lazy">
+          <span>Guitarist</span>
+        </figure>
+      </div>
+    </div>
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <img src="./static/images/creative_path.jpg" alt="A curved surface colored from orange (common images) to blue (rare images). The violinist photo sits at point A on the left and the guitarist photo at point B on the right. A gray path over the orange ridge is labeled same old stuff, with the outputs of GPT and Gemini beside it. A magenta path through the blue valley passes a generated image of a man playing a lute. Two dashed paths end in a noise image and in a garbled image." loading="lazy">
+    </div>
+    <figcaption>
+      <strong>From the violinist (A) to the guitarist (B).</strong>
+      Top: the blend. The image in the middle was generated.
+      Bottom: orange marks common kinds of image and blue marks rare ones.
+      The magenta path stays on the surface and passes through the lute.
+      The dashed paths leave the surface and end in noise.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The path follows what the two photos share: the instrument and the way it is played, and not the color of the photo or the wall.
+      We call that shared attribute the vibe.
+      To follow the vibe, the path has to be right at every scale of the grouping at once, from coarse to fine.
+    </p>
+    <details class="blog-details">
+      <summary>Every scale at once: the flag space</summary>
+      <p>
+        The graph coordinates come ordered from coarse to fine. The first few separate the big groups, and the later ones split the big groups into smaller parts.
+        A path has to follow some set of coordinates, and keeping a fixed number of them picks one scale and drops the rest.
+        With too few coordinates, the path sees only the big groups. With too many, the fine detail takes over.
+        Either way, the path mapped back from the coordinates jumps.
+      </p>
+      <figure class="blog-figure">
+        <img src="./static/images/flag_space_toy.jpg" alt="The toy points in a plane. Left: eight maps of graph coordinates, labeled psi 2 to psi 9, each in red and blue. Middle top: a straight path in the first three coordinates, mapped back to the plane, jumps in two places along the band. Middle bottom: a straight path in the first eight coordinates, mapped back, jumps straight from A to B across the gap. Right: the path that uses the flag space follows the band from A to B with fewer jumps." loading="lazy">
+        <figcaption>
+          The points in a plane from before, from A to B. Left: the first eight graph coordinates, labeled &psi;<sub>2</sub> to &psi;<sub>9</sub> (&psi;<sub>2</sub> is coordinate 1).
+          Middle: a straight path using only the first three coordinates (top) or the first eight (bottom), mapped back to the plane. Both jump.
+          Right: the path that uses all the scales of the flag together jumps less.
+        </figcaption>
+      </figure>
+      <p>
+        Vibe Space keeps every scale instead. It nests the sets of coordinates: the first 4, the first 8, and so on up to the first 64.
+        A nested sequence of spaces like this is called a flag.
+        Each point of the path is mapped back to the image whose coordinates match at every scale of the flag, on average.
+        The small Vibe Space is trained the same way: the flag loss makes Vibe Space agree with the graph coordinates at all the scales of the flag together.
+      </p>
+      <p>
+        On real image pairs, a single scale works only in its own case.
+        The fine coordinates alone work best when the shared attribute is small and local, and the coarse coordinates alone work best on the hardest pairs.
+        The whole flag works well on easy and hard pairs alike.
+        Without the flag loss, the blend misses the main attribute the two images share.
+      </p>
+      <figure class="blog-figure">
+        <div class="flag-abl">
+          <p class="fa-ends"><span>Image 1</span><span>Image 2</span></p>
+          <p class="fa-label">All scales</p>
+          <img src="./static/images/flag_abl_1.jpg" alt="Seven images from an orange with a grinning face to a smiling woman in a blue top. The orange gains human features step by step; the fourth image is an orange-skinned human face with the same grin, and then the woman appears." loading="lazy">
+          <p class="fa-label">Fine only</p>
+          <img src="./static/images/flag_abl_2.jpg" alt="Seven images from the orange to the woman. The first three are oranges with faces; the fourth is already the woman." loading="lazy">
+          <p class="fa-label">Coarse only</p>
+          <img src="./static/images/flag_abl_3.jpg" alt="Seven images from the orange to the woman. The fourth image is a grinning woman with orange-tinted skin, close up." loading="lazy">
+          <p class="fa-label">No flag loss</p>
+          <img src="./static/images/flag_abl_4.jpg" alt="Seven images from the orange to the woman. The third image already shows the woman's room, with the orange as a head on her body." loading="lazy">
+        </div>
+        <figcaption>
+          <strong>One pair from the paper's ablation.</strong>
+          Each row is one path from image 1 to image 2.
+          With all the scales of the flag, the middle of the path is the orange turned into a grinning human face.
+          With fine coordinates only, the path switches from the orange to the woman in one step.
+          With coarse coordinates only, the middle is the woman tinted orange.
+          Without the flag loss, the third image already puts the orange on the woman's body in her room.
+        </figcaption>
+      </figure>
+    </details>
+    <p>
+      So real images fill a thin, curved part of the model's space.
+      That part is thin because its intrinsic dimension is small: about six graph coordinates are enough for the trip between two photos, while the ambient space, the model's own feature space, has hundreds of dimensions.
+      That part is curved because the path that stays on real images bends in the ambient space, so the straight line in the ambient space leaves the real images and gives blurred ones.
+    </p>
+    <p class="in-short"><strong>In short</strong>A straight line in the graph coordinates is a curved path in the model's space, and the images along it make sense. Real images fill a thin, curved part of that space.</p>
+    <p class="story-link">Full story: <a href="https://huzeyann.github.io/VibeSpace-webpage/" target="_blank">Vibe Space</a></p>
+  </div>
+</section>
+
+<!-- 8. Computation -->
+<section id="computation" class="blog-section">
+  <div class="blog-prose">
+    <h2>Real inputs fill only a thin part of the space. Does a layer need its full calculation in that part?</h2>
+    <p class="blog-answer">No. Within each group, the layer's MLP is nearly a straight line in the graph coordinates, so the MLP's result can be interpolated from results the MLP has already computed.</p>
+    <p>
+      In every layer, a block called the MLP runs a large calculation on each piece of the input.
+      The MLP can take any point of the space as input, but real inputs come only from the thin part.
+    </p>
+    <p>
+      Take a model that answers questions about pictures, and ask the model &ldquo;What instrument is he playing?&rdquo; about the violinist, then about the guitarist.
+      The words repeat, and so do the suit and the wall.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="ask-card">
+      <div class="ask-pair">
+        <div class="ask-col">
+          <p class="ask-head">First question</p>
+          <p class="ask-sub">Everything is computed.</p>
+          <div class="ask-photo">
+            <img src="./static/images/violinist.jpg" alt="The violinist photo. The violin, the man's dark suit and the plain wall behind him are circled." loading="lazy">
+            <svg viewBox="0 0 446 448" aria-hidden="true">
+              <circle class="ring is-back" cx="80" cy="322" r="56" stroke-width="5"/>
+              <text class="is-back" x="80" y="420" font-size="30" stroke-width="4">suit</text>
+              <circle class="ring is-back" cx="368" cy="96" r="54" stroke-width="5"/>
+              <text class="is-back" x="368" y="192" font-size="30" stroke-width="4">wall</text>
+              <circle class="ring is-asked" cx="262" cy="268" r="74" stroke-width="5"/>
+              <text class="is-asked" x="322" y="388" font-size="30" stroke-width="4">violin</text>
+            </svg>
+          </div>
+          <p class="ask-qa">Q: &ldquo;What instrument is he playing?&rdquo;<br>A: &ldquo;A violin.&rdquo;</p>
+        </div>
+        <div class="ask-col">
+          <p class="ask-head">Later question</p>
+          <p class="ask-sub">Most of the question has been seen before.</p>
+          <div class="ask-photo">
+            <img src="./static/images/guitarist.jpg" alt="The guitarist photo. The guitar, the man's dark suit and the plain wall behind him are circled." loading="lazy">
+            <svg viewBox="0 0 774 774" aria-hidden="true">
+              <circle class="ring is-back" cx="208" cy="246" r="62" stroke-width="8.5"/>
+              <text class="is-back" x="78" y="264" font-size="52" stroke-width="7">suit</text>
+              <circle class="ring is-back" cx="668" cy="520" r="80" stroke-width="8.5"/>
+              <text class="is-back" x="668" y="662" font-size="52" stroke-width="7">wall</text>
+              <circle class="ring is-asked" cx="300" cy="452" r="152" stroke-width="8.5"/>
+              <text class="is-asked" x="330" y="676" font-size="52" stroke-width="7">guitar</text>
+            </svg>
+          </div>
+          <p class="ask-qa">Q: &ldquo;<span class="is-seen">What instrument is he playing?</span>&rdquo;<br>A: &ldquo;A <span class="is-new">guitar</span>.&rdquo;</p>
+        </div>
+      </div>
+      <p class="ask-key">
+        <span><i class="k-seen"></i>Seen before: looked up</span>
+        <span><i class="k-new"></i>New: computed</span>
+        <span><i class="k-back"></i>Picture content that comes back</span>
+      </p>
+    </div>
+    <figcaption>
+      <strong>The same question about two photos.</strong>
+      The second question has a different answer and still repeats most of the work, because what comes back are pieces of the calculation, not finished answers.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The MLP has no memory, so the MLP runs in full both times, on inputs that land in the same few neighborhoods.
+      In a neighborhood the MLP has already seen, a new result can be filled in from the results nearby instead of computed.
+    </p>
+    <p>
+      Filling in between known results is interpolation. The blend solved the same problem for images, with the same graph coordinates.
+      In the ambient space, the thin part that real inputs fill is curved, so a straight-line formula holds only over a tiny patch, just as the straight line between the two photos gave blurred images.
+      In the graph coordinates, the thin part lies flat: a few numbers instead of hundreds, and two inputs are close only when the model treats them alike.
+      So in the graph coordinates, one straight-line formula holds across a whole neighborhood.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="sketch-card">
+      <p class="sketch-key">
+        <span><i class="is-hit"></i>Looked up: the stored formula</span>
+        <span><i class="is-miss"></i>Computed: the original MLP</span>
+      </p>
+      <div id="mlp-sketch"></div>
+    </div>
+    <figcaption>
+      <strong>Looking up instead of computing.</strong>
+      The dark curve is the MLP, drawn over one graph coordinate of its input. Where inputs pile up (grey), a short straight piece (orange) is stored in place of the MLP.
+      An input that lands on a stored piece is looked up. Other inputs go to the full MLP.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      So for each neighborhood we store one small straight-line formula in the graph coordinates, fitted to the MLP's results in that neighborhood.
+      The groups of the cut decide how big a neighborhood may be.
+      One formula cannot match the MLP across a coarse group, so we follow the splits into finer groups until the formula stays within a set error.
+    </p>
+    <details class="blog-details">
+      <summary>See the groups set the size of a neighborhood, on a toy example</summary>
+      <figure class="blog-figure">
+        <small class="scroll-hint">swipe sideways to see the whole figure</small>
+        <div class="blog-scroll">
+          <img src="./static/images/mlp_toy.webp" alt="Left: a toy function drawn as a colored disk, with recorded inputs marked as crosses that cluster in part of the disk. Middle: the inputs are split into two groups at depth 2 and into smaller groups at depth 4, and a simple formula is fitted in each group. The formulas of the two big groups do not look like the original and are rejected. Four of the smaller groups match and are accepted. Right: only the area of those four groups is marked cache hit. The rest of the disk is gray and marked cache miss." loading="lazy">
+        </div>
+        <figcaption>
+          Left: a toy function, colored by its value, with recorded inputs (crosses).
+          With two big groups (depth 2), neither formula looks like the original, so both are rejected.
+          Split further (depth 4), four smaller groups match and are accepted.
+          Lookups happen only inside those four groups (right).
+        </figcaption>
+      </figure>
+    </details>
+    <p>
+      On Qwen3.5-9B, about one in four of the MLP's calculations land where one formula is enough, on pictures that were not used to fit the formulas.
+      These calculations are the repeated parts: the fixed wording of the questions, and the backgrounds.
+    </p>
+    <p class="in-short"><strong>In short</strong>The blend and the cache solve one problem, interpolation, and both work in the graph coordinates, where the thin part of the space lies flat. A quarter of a layer's calculations are predictable enough to interpolate.</p>
+    <p class="story-link">Full story: <a href="https://huzeyann.github.io/mlp-cache.html" target="_blank">MLP Cache</a></p>
+  </div>
+</section>
+
+<!-- What's next -->
+<section id="next" class="blog-section blog-takeaway">
+  <div class="blog-prose">
+    <h2>Interpolation runs between the data. What does a point off the data map back to?</h2>
+    <p class="blog-answer">In M-space, a point off the data maps back into the empty space between the data, onto the shape the data outline.</p>
+    <p>
+      The blend drew a straight line in the graph coordinates between two photos and mapped each point of the line back to an image.
+      Only the two ends were photos.
+      The graph coordinates are solved on the data and nowhere else, so the graph coordinates alone do not say what a point in between should map back to.
+    </p>
+    <p>
+      M-space is the project that remains.
+      An encoder embeds each high-dimensional feature in a space of a few dimensions, and a decoder turns any position there back into a feature.
+      The encoder is trained to match the graph-spectral eigenvectors of the high-dimensional input: the eigenvectors computed from the positions in M-space must agree with those computed from the features.
+      The low-d intrinsic space behind the lute was an early version.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="ms-card">
+      <div class="ms-trio" data-sync>
+        <div class="ms-panel">
+          <p>The points in 3D</p>
+          <video src="./static/videos/ms_input.mp4" poster="./static/images/ms_input.jpg" autoplay loop muted playsinline preload="auto" aria-label="Rotating 3D view of points on the edges of a cube and a tetrahedron, with the middle third of every edge missing. Each corner is a small cluster of three short arms, colored by its position in M-space."></video>
+        </div>
+        <div class="ms-panel">
+          <p>M-space</p>
+          <img class="ms-space" src="./static/images/ms_space.png" alt="A square colored smoothly from pink at the bottom left to blue at the top left, green at the top right and yellow at the bottom right. Black points form twelve separate clusters, most of them three-armed, scattered over the square with empty space between them." loading="lazy">
+        </div>
+        <div class="ms-panel">
+          <p>All of M-space, decoded</p>
+          <video src="./static/videos/ms_decoded.mp4" poster="./static/images/ms_decoded.jpg" autoplay loop muted playsinline preload="auto" aria-label="Rotating 3D view of a grid over all of M-space, decoded back to 3D and colored by position. The decoded grid forms a folded sheet that passes through the black points of the cube and the tetrahedron and fills the gaps between them."></video>
+        </div>
+      </div>
+      <p class="ms-key">
+        <span><i class="k-pos"></i>Position in M-space</span>
+        <span><i class="k-ink"></i>Points</span>
+      </p>
+    </div>
+    <figcaption>
+      <strong>M-space of points on the edges of a cube and a tetrahedron.</strong>
+      The middle third of every edge is removed.
+      Left: the points, colored by their position in M-space. Middle: M-space, with the points in black and every position in its color.
+      Right: every position of M-space decoded back to 3D, in the same colors. The empty parts of M-space decode to the space between the points, the gaps in the edges included.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      Most of M-space is empty, so most points of an interpolation are not data.
+      With positive points only, that is the data alone, the loss compares eigenvectors at the data and nowhere else, so the geometry of the negative space, the empty parts of M-space, is unconstrained.
+      Training therefore also uses <strong>negative points</strong>: positions in the negative space, decoded into features.
+      Each negative point is appended to a graph of real features as one more node, the eigenvectors are solved again, and the positions in M-space have to match those eigenvectors as well.
+    </p>
+    <details class="blog-details ms-ext">
+      <summary>Eigenvectors in the empty space: Nyström propagation versus append-one</summary>
+      <p>
+        An eigenvector has values only at the nodes of its graph.
+        To give an eigenvector a value at a new point, Nyström propagation averages the values of the nearest data points.
+        Away from the data, which points are nearest changes abruptly, so the values change along straight lines, the borders of the Voronoi cells of the data, instead of following the data.
+        Append-one adds the new point to the graph as one more node and solves the eigenvectors again, restricted to the top eigenvectors plus the new node, so each point costs one small eigendecomposition.
+        The values from append-one change smoothly and follow the data.
+      </p>
+      <figure class="blog-figure">
+        <div class="ms-card">
+          <small class="scroll-hint">swipe sideways to see the whole figure</small>
+          <div class="ext-scroll">
+            <div class="ext-grid">
+              <p class="ext-col">Eigenvector 1</p><p class="ext-col">Eigenvector 2</p><p class="ext-col">Eigenvector 3</p><p class="ext-col">Eigenvector 4</p><p class="ext-col">Eigenvector 5</p>
+              <p class="ext-row">Nyström propagation</p>
+              <img src="./static/images/ms_ext_nystrom_1.png" alt="Nyström, eigenvector 1: red around the bottom-right corner and pale blue elsewhere, split by straight borders that meet near the middle." loading="lazy">
+              <img src="./static/images/ms_ext_nystrom_2.png" alt="Nyström, eigenvector 2: red around the bottom-left corner, blue around the top corner, split by straight borders." loading="lazy">
+              <img src="./static/images/ms_ext_nystrom_3.png" alt="Nyström, eigenvector 3: red on the left and blue on the right of the top corner, divided by a sharp vertical line, with straight wedges below." loading="lazy">
+              <img src="./static/images/ms_ext_nystrom_4.png" alt="Nyström, eigenvector 4: wedges of red and blue that radiate from the middle of the triangle." loading="lazy">
+              <img src="./static/images/ms_ext_nystrom_5.png" alt="Nyström, eigenvector 5: six alternating red and blue wedges that meet at the middle of the triangle." loading="lazy">
+              <p class="ext-row">Append-one</p>
+              <img src="./static/images/ms_ext_appendone_1.png" alt="Append-one, eigenvector 1: red around the bottom-right corner fading smoothly to blue around the other two." loading="lazy">
+              <img src="./static/images/ms_ext_appendone_2.png" alt="Append-one, eigenvector 2: red around the bottom-left corner fading smoothly to blue around the top corner." loading="lazy">
+              <img src="./static/images/ms_ext_appendone_3.png" alt="Append-one, eigenvector 3: a round red area left of the top corner and a round blue area to its right, with a smooth curved border." loading="lazy">
+              <img src="./static/images/ms_ext_appendone_4.png" alt="Append-one, eigenvector 4: red along the bottom edge, blue to the sides, with smooth curved borders." loading="lazy">
+              <img src="./static/images/ms_ext_appendone_5.png" alt="Append-one, eigenvector 5: a smooth red band shaped like a star through the middle of the triangle, blue between its arms." loading="lazy">
+            </div>
+          </div>
+          <p class="ms-key">
+            <span>Negative <i class="k-val"></i> Positive</span>
+            <span><i class="k-ink"></i>Points</span>
+          </p>
+        </div>
+        <figcaption>
+          <strong>Eigenvectors of a 2D point set, extended to the whole plane.</strong>
+          The points (black) are the three corners of a triangle: the first and last third of each edge.
+          Color is the eigenvector's value at each location: red positive, blue negative, white zero.
+          Top: Nyström propagation. The values change along straight lines that meet in the middle of the triangle.
+          Bottom: append-one. The values change smoothly and follow the points.
+          Both rows start from the same eigenvectors on the points.
+        </figcaption>
+      </figure>
+    </details>
+    <p>
+      Draw a straight line in M-space between two opposite corners of one face of the cube, and decode the line.
+      Line 1 joins two corners of the back face and runs mostly through empty M-space. Decoded, line 1 crosses the empty middle of the face, close to the straight line between the two corners in 3D.
+      Line 2, on the top face, decodes near two edges, through the corner where the two edges meet.
+      Both decoded paths stay flat on their face of the cube.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-medium">
+    <div class="ms-card">
+      <div class="ms-pair">
+        <div class="ms-panel">
+          <p>Two straight lines in M-space</p>
+          <img class="ms-space" src="./static/images/ms_line_face2.png" alt="The same colored square of M-space with its black clusters. Two straight lines, numbered 1 and 2, each run from red at one cluster to blue at another." loading="lazy">
+        </div>
+        <div class="ms-panel">
+          <p>The lines, decoded</p>
+          <video src="./static/videos/ms_path_face2.mp4" poster="./static/images/ms_path_face2.jpg" autoplay loop muted playsinline preload="auto" aria-label="Rotating 3D view of the cube and tetrahedron points in grey with two numbered paths from red to blue. Path 1 runs from one corner of the back face of the cube to the opposite corner, across the empty middle of the face, close to a dashed straight line between the two corners. Path 2 runs from one corner of the top face to the opposite corner, near two edges of the face. Each path stays flat on its face."></video>
+        </div>
+      </div>
+      <p class="ms-key">
+        <span><i class="k-line"></i>From one corner (red) to the opposite corner (blue)</span>
+        <span><i style="width: 26px; height: 0; border-top: 2px dashed #404040;"></i>Straight line in 3D</span>
+        <span><i class="k-data"></i>Points</span>
+      </p>
+    </div>
+    <figcaption>
+      <strong>Interpolation in M-space, decoded.</strong>
+      Left: two straight lines in M-space, each between opposite corners of one face of the cube (1: back face, 2: top face).
+      Right: the lines decoded back to 3D. Both stay on their face.
+      Dashed: the straight lines between the same corners in 3D.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The M-space paper is planned for arXiv before April 2027.
+    </p>
+    <p class="in-short"><strong>In short</strong>Interpolation passes through points that are not data. M-space maps those points back too: a straight line in M-space between two corners of a face decodes onto that face, even where no point lies.</p>
+
+    <p style="margin-top: 2.5rem;"><strong>The projects behind each step</strong></p>
+    <ul class="project-list">
+      <li><span class="step-name">The bridge</span><span><a href="https://huzeyann.github.io/mem/" target="_blank">Memory Encoding Model</a> <small>· Algonauts 2023 challenge winner</small></span></li>
+      <li><span class="step-name">Layers</span><span><a href="https://huzeyann.github.io/BrainDecodesDeepNets/" target="_blank">Brain Decodes Deep Nets</a> <small>· CVPR 2024</small></span></li>
+      <li><span class="step-name">Channels</span><span><a href="https://huzeyann.github.io/AlignedCut/" target="_blank">AlignedCut</a> <small>· arXiv</small></span></li>
+      <li><span class="step-name">Features</span><span><a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut-pytorch</a> <small>· open-source library</small></span></li>
+      <li><span class="step-name">Shape</span><span><a href="https://huzeyann.github.io/VibeSpace-webpage/" target="_blank">Vibe Space</a> <small>· CVPR 2026</small></span></li>
+      <li><span class="step-name">Computation</span><span><a href="https://huzeyann.github.io/mlp-cache.html" target="_blank">MLP Cache</a> <small>· arXiv preprint coming soon</small></span></li>
+      <li><span class="step-name">Off the data</span><span>M-space <small>· in progress</small></span></li>
+    </ul>
+  </div>
+  <script>
+  /* start the rotating views of one figure together, so they turn in step */
+  (function () {
+    document.querySelectorAll('#next [data-sync]').forEach(function (box) {
+      var vs = Array.prototype.slice.call(box.querySelectorAll('video')), ready = 0;
+      vs.forEach(function (v) {
+        v.addEventListener('canplaythrough', function once() {
+          v.removeEventListener('canplaythrough', once);
+          if (++ready === vs.length) vs.forEach(function (w) { w.currentTime = 0; var p = w.play(); if (p && p.catch) p.catch(function () {}); });
+        });
+      });
+    });
+  })();
+  </script>
+</section>
+
+
+<script>
+/* The MLP drawn as a function of one graph coordinate of its input (after the sketch on the MLP Cache page).
+   Grey shows how often inputs land at each place. Where they pile up, a stored straight piece replaces the curve. */
+(function () {
+  'use strict';
+  var host = document.getElementById('mlp-sketch');
+  if (!host) return;
+  var SVG = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, text) {
+    var e = document.createElementNS(SVG, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var HIT = '#c9500f', HIT_SOFT = 'rgba(201, 80, 15, 0.12)', MISS = '#3a3a3a', DENSITY = '#d9d9d9', RULE = '#bdbdbd';
+  function f(x) { return 0.16 + 0.10 * x + 0.56 * Math.exp(-Math.pow((x - 0.47) / 0.075, 2)) + 1.1 * Math.pow(Math.max(0, x - 0.66), 2); }
+  var REG = [[0.07, 0.25], [0.385, 0.44], [0.50, 0.555]];
+  function dens(x) {
+    return 0.45 + Math.exp(-Math.pow((x - 0.16) / 0.05, 2)) + 0.9 * Math.exp(-Math.pow((x - 0.4125) / 0.02, 2)) + 0.9 * Math.exp(-Math.pow((x - 0.5275) / 0.02, 2));
+  }
+  var YMAX = 0.9, DMAX = 1.45;
+  function region(x) { for (var i = 0; i < REG.length; i++) if (x >= REG[i][0] && x <= REG[i][1]) return REG[i]; return null; }
+  function stored(x, r) { return f(r[0]) + (f(r[1]) - f(r[0])) * (x - r[0]) / (r[1] - r[0]); }
+
+  function build() {
+    var W = Math.max(260, host.clientWidth);
+    var H = Math.round(Math.min(380, Math.max(250, W * 0.56)));
+    var small = W < 520;
+    var m = { l: 30, r: 10, t: 48, b: 34 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+    function X(x) { return m.l + x * pw; }
+    function Y(v) { return m.t + ph * (1 - v / YMAX); }
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
+      'aria-label': 'Sketch: the MLP drawn as a curve over one graph coordinate of its input. Three shaded neighborhoods mark where inputs pile up. In each, a short straight line replaces the curve. Inputs that land in a shaded neighborhood are answered from the stored line. Inputs elsewhere are computed by the original MLP.' });
+    var i, x, d;
+    REG.forEach(function (r) { svg.appendChild(s('rect', { x: X(r[0]), y: m.t, width: X(r[1]) - X(r[0]), height: ph, fill: HIT_SOFT })); });
+    d = 'M' + X(0) + ',' + Y(0);
+    for (i = 0; i <= 240; i++) { x = i / 240; d += 'L' + X(x).toFixed(1) + ',' + (Y(0) - dens(x) / DMAX * ph * 0.13).toFixed(1); }
+    d += 'L' + X(1) + ',' + Y(0) + 'Z';
+    svg.appendChild(s('path', { d: d, fill: DENSITY }));
+    svg.appendChild(s('line', { x1: m.l, x2: m.l, y1: m.t, y2: Y(0), stroke: RULE, 'stroke-width': 1 }));
+    svg.appendChild(s('line', { x1: m.l, x2: X(1), y1: Y(0), y2: Y(0), stroke: RULE, 'stroke-width': 1 }));
+    d = '';
+    for (i = 0; i <= 300; i++) { x = i / 300; d += (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(f(x)).toFixed(1); }
+    svg.appendChild(s('path', { d: d, fill: 'none', stroke: MISS, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    REG.forEach(function (r) {
+      svg.appendChild(s('line', { x1: X(r[0]), y1: Y(f(r[0])), x2: X(r[1]), y2: Y(f(r[1])), stroke: HIT, 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
+    });
+    [0.11, 0.2, 0.415, 0.53, 0.3, 0.8].forEach(function (x) {
+      var r = region(x), color = r ? HIT : MISS, v = r ? stored(x, r) : f(x);
+      svg.appendChild(s('line', { x1: X(x), x2: X(x), y1: Y(0), y2: Y(v), stroke: color, 'stroke-width': 1.5, opacity: 0.45 }));
+      svg.appendChild(s('circle', { cx: X(x), cy: Y(v), r: 5.5, fill: color, stroke: '#fff', 'stroke-width': 2 }));
+    });
+    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 26, 'class': 't-lab' }, 'Familiar neighborhoods'));
+    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 9 }, small ? 'inputs keep landing here' : 'inputs keep landing here, a stored piece answers'));
+    svg.appendChild(s('text', { x: X(1), y: m.t - 26, 'class': 't-lab', 'text-anchor': 'end' }, 'Everywhere else'));
+    svg.appendChild(s('text', { x: X(1), y: m.t - 9, 'text-anchor': 'end' }, small ? 'the full MLP' : 'the full MLP computes'));
+    svg.appendChild(s('text', { x: 12, y: m.t + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (m.t + ph / 2) + ')' }, 'MLP output'));
+    svg.appendChild(s('text', { x: m.l, y: H - 10 }, small ? 'Graph coordinate (grey: how often inputs land)' : 'Graph coordinate of the input (grey: how often inputs land there)'));
+    host.replaceChildren(svg);
+  }
+
+  build();
+  var lastW = host.clientWidth;
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () {
+      var w = host.clientWidth; if (Math.abs(w - lastW) > 4) { lastW = w; build(); }
+    }).observe(host);
+  }
+})();
+</script>
+
+</body>
+</html>

@@ -1,0 +1,1750 @@
+body {
+  font-family: 'Noto Sans', sans-serif;
+  background: #ffffff;
+  /* room for the fixed section menu */
+  padding-top: 60px !important;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+section[id], div[id] {
+  scroll-margin-top: 80px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header: title, authors, link buttons                                */
+/* ------------------------------------------------------------------ */
+.publication-title {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-authors {
+  font-family: 'Google Sans', sans-serif;
+}
+
+.publication-authors a {
+  color: hsl(204, 86%, 53%) !important;
+}
+
+.publication-authors a:hover {
+  text-decoration: underline;
+}
+
+.publication-note {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  color: #6b6b6b;
+}
+
+.publication-venue {
+  font-family: 'Google Sans', sans-serif;
+  color: #555;
+  font-weight: bold;
+}
+
+.author-block {
+  display: inline-block;
+}
+
+.link-block a {
+  margin-top: 5px;
+  margin-bottom: 5px;
+}
+
+.hero .hero-body {
+  padding-bottom: 1.5rem;
+}
+
+/* work-in-progress note under the header */
+.wip-note {
+  display: inline-block;
+  max-width: 34rem;
+  margin-top: 1rem;
+  padding: 0.55rem 1rem;
+  border-radius: 8px;
+  background: #fbf3df;
+  border: 1px solid #ecdcb0;
+  color: #5c4a1e;
+  font-size: 0.95rem;
+  line-height: 1.45;
+}
+
+/* ------------------------------------------------------------------ */
+/* Section menu, fixed at the top                                      */
+/* ------------------------------------------------------------------ */
+nav#toc-nav,
+.toc-navbar {
+  position: fixed !important;
+  top: 0 !important;
+  left: 0 !important;
+  right: 0 !important;
+  width: 100% !important;
+  background: #ffffff !important;
+  box-shadow: 0 2px 8px rgba(0, 0, 0, 0.1);
+  z-index: 99999 !important;
+  padding: 0.75rem 0 !important;
+  border-bottom: 1px solid rgba(0, 0, 0, 0.1);
+  margin: 0 !important;
+  display: block !important;
+}
+
+.toc-navbar .toc-container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+  width: 100%;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+nav#toc-nav .toc-menu {
+  list-style-type: none !important;
+  margin: 0 !important;
+  padding: 0 !important;
+  display: flex !important;
+  justify-content: center !important;
+  align-items: center !important;
+  flex-wrap: wrap !important;
+  flex-direction: row !important;
+  width: 100%;
+}
+
+nav#toc-nav .toc-menu li {
+  display: inline-block !important;
+  margin: 0 0.25rem !important;
+  padding: 0 !important;
+  list-style: none !important;
+}
+
+nav#toc-nav .toc-menu li a {
+  display: inline-flex !important;
+  align-items: center !important;
+  color: #333333;
+  text-decoration: none;
+  font-size: 0.9rem;
+  font-weight: 500;
+  padding: 0.5rem 0.75rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+  white-space: nowrap;
+}
+
+nav#toc-nav .toc-menu li a i,
+nav#toc-nav .toc-menu li a svg {
+  font-size: 0.85rem;
+  margin-right: 0.5rem;
+}
+
+nav#toc-nav .toc-menu li a:hover {
+  color: #000000;
+  background-color: rgba(0, 0, 0, 0.05);
+}
+
+nav#toc-nav .toc-menu li a.active {
+  color: #000000;
+  background-color: rgba(0, 0, 0, 0.1);
+  font-weight: 600;
+}
+
+/* ------------------------------------------------------------------ */
+/* Blog layout: narrow text column, captioned figures, folded details  */
+/* ------------------------------------------------------------------ */
+.blog-section {
+  padding: 3.5rem 1.5rem 1rem;
+}
+
+.blog-prose {
+  max-width: 44rem;
+  margin: 0 auto;
+  font-size: 1.125rem;
+  line-height: 1.75;
+  color: #2b2b2b;
+  text-align: left;
+}
+
+.blog-prose h2 {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #1a1a1a;
+  margin: 0 0 1.25rem;
+}
+
+.blog-prose p,
+.blog-prose ul,
+.blog-prose ol {
+  margin-bottom: 1.1rem;
+}
+
+.blog-prose ol,
+.blog-prose ul {
+  margin-left: 1.5rem;
+}
+
+.blog-prose ul {
+  list-style: disc;
+}
+
+.blog-prose li + li {
+  margin-top: 0.5rem;
+}
+
+.blog-prose a {
+  color: #1b64be;
+}
+
+.blog-prose a:hover {
+  text-decoration: underline;
+}
+
+.blog-lead {
+  font-size: 1.25rem;
+  line-height: 1.65;
+}
+
+.blog-figure {
+  max-width: 60rem;
+  margin: 2rem auto 2.25rem;
+  text-align: center;
+}
+
+.blog-figure.is-medium {
+  max-width: 52rem;
+}
+
+.blog-figure.is-text-width {
+  max-width: 44rem;
+}
+
+.blog-figure.is-plot {
+  max-width: 40rem;
+}
+
+.blog-figure.is-narrow {
+  max-width: 34rem;
+}
+
+.blog-figure img,
+.blog-figure video {
+  display: block;
+  width: 100%;
+  height: auto;
+  margin: 0 auto;
+}
+
+.blog-figure video {
+  border-radius: 8px;
+}
+
+.blog-figure figcaption {
+  max-width: 44rem;
+  margin: 0.85rem auto 0;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #5a5a5a;
+  text-align: left;
+}
+
+.blog-figure figcaption strong {
+  color: #2b2b2b;
+}
+
+/* Several images stacked in one figure, each with a short label */
+.blog-stack {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1.75rem;
+}
+
+.blog-stack-item {
+  min-width: 0;
+}
+
+.panel-label {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #444;
+  text-align: left;
+  margin-bottom: 0.4rem;
+}
+
+details.blog-details {
+  border: 1px solid #e3e3e3;
+  border-radius: 8px;
+  background: #fff;
+  padding: 0 1.25rem;
+  margin: 1rem 0;
+}
+
+details.blog-details > summary {
+  cursor: pointer;
+  padding: 0.9rem 0;
+  font-weight: 600;
+  color: #1a1a1a;
+}
+
+details.blog-details[open] > summary {
+  border-bottom: 1px solid #eee;
+  margin-bottom: 1rem;
+}
+
+details.blog-details .blog-figure {
+  margin: 1.25rem auto 1.5rem;
+}
+
+details.blog-details .blog-figure figcaption {
+  font-size: 0.9rem;
+}
+
+.blog-formula {
+  font-family: 'Castoro', 'Times New Roman', serif;
+  font-size: 1.3rem;
+  text-align: center;
+  margin: 0.5rem 0 1.1rem;
+  white-space: nowrap;
+  overflow-x: auto;
+}
+
+.blog-formula sub {
+  font-size: 0.7em;
+}
+
+/* Result tables */
+.blog-table-wrap {
+  max-width: 44rem;
+  margin: 1.5rem auto 2rem;
+  overflow-x: auto;
+}
+
+.blog-table-wrap table {
+  width: 100%;
+  font-size: 1rem;
+  background: transparent;
+}
+
+.blog-table-wrap th,
+.blog-table-wrap td {
+  text-align: right;
+  white-space: nowrap;
+  font-variant-numeric: tabular-nums;
+}
+
+.blog-table-wrap th:first-child,
+.blog-table-wrap td:first-child {
+  text-align: left;
+}
+
+.blog-table-wrap caption {
+  caption-side: bottom;
+  text-align: left;
+  font-size: 0.95rem;
+  line-height: 1.6;
+  color: #5a5a5a;
+  padding-top: 0.75rem;
+  white-space: normal;
+}
+
+details.blog-details .blog-table-wrap {
+  margin: 0.5rem 0 1.25rem;
+}
+
+.blog-takeaway {
+  background: #f4f7fb;
+  border-top: 1px solid #e1e8f2;
+  padding-bottom: 3rem;
+  margin-top: 3rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Header tagline                                                      */
+/* ------------------------------------------------------------------ */
+.publication-tagline {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.35rem;
+  font-style: italic;
+  color: #6b6b6b;
+  margin: -0.75rem 0 1rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Thesis page: answer line, part labels, "In short", story links      */
+/* ------------------------------------------------------------------ */
+.blog-answer {
+  font-size: 1.25rem;
+  line-height: 1.55;
+  font-weight: 700;
+  color: #1a1a1a;
+}
+
+.part-label {
+  max-width: 44rem;
+  margin: 4rem auto -1.5rem;
+  padding: 0 1.5rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.9rem;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: #1b64be;
+}
+
+.part-label span {
+  display: block;
+  border-top: 1px solid #d5dfec;
+  padding-top: 0.9rem;
+}
+
+.in-short {
+  background: #f4f7fb;
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  color: #1a1a1a;
+}
+
+.in-short strong {
+  font-family: 'Google Sans', sans-serif;
+  margin-right: 0.35rem;
+}
+
+.story-link {
+  font-size: 1rem;
+  color: #5a5a5a;
+}
+
+/* ------------------------------------------------------------------ */
+/* Opening figure: the photo and the two ways to read a model          */
+/* ------------------------------------------------------------------ */
+.way-trio {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr) minmax(0, 1.2fr);
+  gap: 1.5rem;
+  align-items: start;
+  text-align: left;
+}
+
+.way-trio .panel-label small {
+  display: block;
+  font-weight: 400;
+  color: #6b6b6b;
+}
+
+.way-trio .way-note {
+  margin-top: 0.5rem;
+  font-size: 0.9rem;
+  line-height: 1.5;
+  color: #5a5a5a;
+}
+
+.way-trio img {
+  border-radius: 6px;
+}
+
+.blend-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.5rem;
+}
+
+.blend-strip figure {
+  margin: 0;
+}
+
+.blend-strip img {
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.blend-strip .is-new img {
+  outline: 3px solid #e019c8;
+  outline-offset: -3px;
+}
+
+.blend-strip span {
+  display: block;
+  margin-top: 0.3rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.8rem;
+  text-align: center;
+  color: #444;
+}
+
+/* ------------------------------------------------------------------ */
+/* Three steps                                                         */
+/* ------------------------------------------------------------------ */
+.three-steps {
+  max-width: 52rem;
+  margin: 2rem auto 2.25rem;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 1rem;
+  font-family: 'Google Sans', sans-serif;
+  text-align: left;
+}
+
+.three-steps > div {
+  min-width: 0;
+  border: 1px solid #c9d6e8;
+  border-radius: 8px;
+  background: #f7faff;
+  padding: 0.8rem 1rem;
+  font-size: 0.95rem;
+  line-height: 1.45;
+  color: #2b2b2b;
+}
+
+.three-steps strong {
+  display: block;
+  font-size: 1.1rem;
+  color: #1b64be;
+  margin-bottom: 0.2rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Numbered pins on the photo and on the brain map                     */
+/* ------------------------------------------------------------------ */
+.pin-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr);
+  gap: 2rem;
+  align-items: center;
+}
+
+.pin-frame {
+  position: relative;
+}
+
+.pin-frame img {
+  border-radius: 6px;
+}
+
+.pin {
+  position: absolute;
+  transform: translate(-50%, -50%);
+  width: 1.7rem;
+  height: 1.7rem;
+  border-radius: 50%;
+  background: #1a1a1a;
+  border: 2px solid #ffffff;
+  color: #ffffff;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  line-height: calc(1.7rem - 4px);
+  text-align: center;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.35);
+}
+
+.pin-legend {
+  max-width: 44rem;
+  margin: 1rem auto 0;
+  padding: 0;
+  list-style: none;
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.75rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  line-height: 1.4;
+  text-align: left;
+  color: #2b2b2b;
+}
+
+.pin-legend li {
+  display: flex;
+  gap: 0.5rem;
+  align-items: flex-start;
+  min-width: 0;
+}
+
+.pin-legend .pin {
+  position: static;
+  transform: none;
+  flex: none;
+  box-shadow: none;
+}
+
+.pin-legend small {
+  display: block;
+  font-size: 0.85rem;
+  color: #6b6b6b;
+}
+
+/* ------------------------------------------------------------------ */
+/* Project list at the end                                             */
+/* ------------------------------------------------------------------ */
+.project-list {
+  list-style: none !important;
+  margin-left: 0 !important;
+}
+
+.project-list li {
+  display: grid;
+  grid-template-columns: 10rem minmax(0, 1fr);
+  column-gap: 1rem;
+  padding: 0.55rem 0;
+  border-top: 1px solid #e3e3e3;
+  margin-top: 0 !important;
+}
+
+.project-list li:last-child {
+  border-bottom: 1px solid #e3e3e3;
+}
+
+.project-list .step-name {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  color: #6b6b6b;
+}
+
+.project-list small {
+  color: #6b6b6b;
+}
+
+.blog-footer {
+  max-width: 44rem;
+  margin: 0 auto;
+  padding: 2rem 1.5rem 3rem;
+  font-size: 0.9rem;
+  color: #6b6b6b;
+}
+
+@media screen and (max-width: 768px) {
+  .way-trio,
+  .three-steps,
+  .pin-pair,
+  .pin-legend {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .way-trio > div:first-child {
+    max-width: 14rem;
+  }
+
+  .part-label {
+    padding: 0 1rem;
+    margin-top: 3rem;
+  }
+
+  .project-list li {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones                                                              */
+/* ------------------------------------------------------------------ */
+@media screen and (max-width: 768px) {
+  .blog-section {
+    padding: 2.5rem 1rem 0.5rem;
+  }
+
+  .blog-prose {
+    font-size: 1.05rem;
+  }
+
+  .blog-prose h2 {
+    font-size: 1.6rem;
+  }
+
+  /* Wide figures scroll sideways inside their frame */
+  .blog-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+  }
+
+  .blog-figure .blog-scroll img {
+    width: 680px;
+    max-width: none;
+  }
+
+  /* One scrollable row of section links instead of several wrapped rows */
+  nav#toc-nav .toc-menu {
+    flex-wrap: nowrap !important;
+    justify-content: flex-start !important;
+    overflow-x: auto !important;
+  }
+
+  nav#toc-nav .toc-menu li {
+    flex: 0 0 auto;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Two panels side by side that stack on phones                        */
+/* ------------------------------------------------------------------ */
+.fg-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 0.83fr) minmax(0, 1fr);
+  gap: 1.5rem;
+  align-items: start;
+  text-align: left;
+}
+
+.scroll-hint {
+  display: none;
+}
+
+@media screen and (max-width: 768px) {
+  .fg-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .scroll-hint {
+    display: block;
+    font-family: 'Google Sans', sans-serif;
+    font-size: 0.8rem;
+    font-weight: 400;
+    color: #6b6b6b;
+    text-align: left;
+    margin-bottom: 0.3rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Known / Unknown / The bridge cards (from the Brain Decodes blog)     */
+/* ------------------------------------------------------------------ */
+.story-panels {
+  display: grid;
+  grid-template-columns: 1fr 0.8fr 1fr;
+  gap: 1.1rem;
+  align-items: stretch;
+  text-align: left;
+}
+
+.story-panel {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  background: #fff;
+  padding: 1rem 1rem 0.9rem;
+}
+
+.story-panel.is-bridge {
+  border-color: #9dc8f7;
+  background: #f4f9ff;
+}
+
+.story-tag {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.78rem;
+  font-weight: 700;
+  letter-spacing: 0.1em;
+  text-transform: uppercase;
+  color: #8a8a8a;
+}
+
+.story-panel.is-bridge .story-tag {
+  color: #1b64be;
+}
+
+.story-title {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.2rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #1a1a1a;
+  margin: 0.15rem 0 0.75rem;
+}
+
+.story-art {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+
+.story-art img {
+  max-height: 17rem;
+  width: auto;
+  max-width: 100%;
+  /* the maps sit on white; let them blend into the tinted panel */
+  mix-blend-mode: multiply;
+}
+
+.story-note {
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #444;
+  margin-top: 0.75rem;
+}
+
+.layer-stack {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  width: 100%;
+  max-width: 17rem;
+}
+
+.layer-stack span {
+  display: block;
+  height: 7rem;
+  border-radius: 4px;
+  border: 1px solid rgba(0, 0, 0, 0.25);
+  background: var(--c);
+}
+
+.layer-marks {
+  display: grid;
+  grid-template-columns: repeat(12, 1fr);
+  gap: 4px;
+  width: 100%;
+  max-width: 17rem;
+  margin-top: 0.4rem;
+  font-weight: 700;
+  font-size: 1.05rem;
+  color: #444;
+  text-align: center;
+}
+
+.layer-axis {
+  display: flex;
+  justify-content: space-between;
+  width: 100%;
+  max-width: 17rem;
+  margin-top: 0.2rem;
+  font-size: 0.85rem;
+  color: #6b6b6b;
+}
+
+/* ------------------------------------------------------------------ */
+/* Phones                                                              */
+
+@media screen and (max-width: 768px) {
+  .story-panels {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .story-art img {
+    max-height: 15rem;
+  }
+
+  .layer-stack span {
+    height: 4.5rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Opening figure: a photo goes in, 12 layers, an answer comes out     */
+/* ------------------------------------------------------------------ */
+.flow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.75fr) auto minmax(0, 1.3fr) auto minmax(0, 0.9fr);
+  gap: 1.1rem;
+  align-items: stretch;
+  text-align: left;
+}
+
+.flow-step {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.flow-step img {
+  border-radius: 6px;
+}
+
+.flow .layer-stack,
+.flow .layer-marks,
+.flow .layer-axis {
+  max-width: none;
+}
+
+.flow .layer-stack {
+  margin-top: auto;
+}
+
+.flow .layer-axis {
+  margin-bottom: auto;
+}
+
+.flow-arrow {
+  align-self: center;
+  font-size: 1.9rem;
+  line-height: 1;
+  color: #9a9a9a;
+}
+
+.flow-answer {
+  margin: auto 0;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  background: #fff;
+  padding: 1rem 1.1rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.3rem;
+  line-height: 1.4;
+  color: #1a1a1a;
+}
+
+/* ------------------------------------------------------------------ */
+/* Photos / Video / Text groups (from the MLP Cache page)              */
+/* ------------------------------------------------------------------ */
+.group-trio {
+  display: grid;
+  grid-template-columns: minmax(0, 1.516fr) minmax(0, 1.429fr) minmax(0, 1.68fr);
+  gap: 14px;
+  align-items: start;
+}
+
+.group-plate {
+  border-radius: 8px;
+  overflow: hidden;
+}
+
+.blog-figure .group-plate img,
+.blog-figure .group-plate video {
+  border-radius: 0;
+}
+
+.group-label {
+  margin: 0.45rem 0 0;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 600;
+  color: #444;
+  text-align: center;
+}
+
+/* The three photos of the blend, kept smaller than the drawing below them */
+.blend-wrap {
+  max-width: 36rem;
+  margin: 0 auto 1.75rem;
+}
+
+.blend-strip img {
+  border-radius: 6px;
+}
+
+@media screen and (max-width: 768px) {
+  .flow {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.6rem;
+  }
+
+  .flow-step {
+    width: 100%;
+    max-width: 19rem;
+    margin: 0 auto;
+  }
+
+  .flow-step img {
+    max-width: 13rem;
+  }
+
+  .flow-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+
+  .flow .layer-stack,
+  .flow .layer-axis {
+    margin-top: 0;
+    margin-bottom: 0;
+  }
+
+  .flow .layer-axis {
+    margin-top: 0.2rem;
+  }
+
+  .group-trio {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 1.25rem;
+  }
+}
+
+/* The lower strip of the layers figure stays smaller than the cards above it */
+#layers .blog-stack {
+  max-width: 46rem;
+  margin-left: auto;
+  margin-right: auto;
+}
+
+/* ------------------------------------------------------------------ */
+/* Sketch: the MLP over a single input (after the MLP Cache page)      */
+/* ------------------------------------------------------------------ */
+.sketch-card {
+  background: #fff;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  padding: 0.9rem 1rem 0.75rem;
+}
+
+.sketch-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.4rem;
+  margin: 0 0 0.6rem;
+  font-size: 0.92rem;
+  color: #2b2b2b;
+}
+
+.sketch-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.sketch-key i {
+  width: 11px;
+  height: 11px;
+  border-radius: 50%;
+  flex: none;
+}
+
+.sketch-key .is-hit {
+  background: #c9500f;
+}
+
+.sketch-key .is-miss {
+  background: #3a3a3a;
+}
+
+#mlp-sketch {
+  width: 100%;
+}
+
+#mlp-sketch svg {
+  display: block;
+}
+
+#mlp-sketch text {
+  font: 12px 'Noto Sans', 'Helvetica Neue', Arial, sans-serif;
+  fill: #666;
+}
+
+#mlp-sketch .t-lab {
+  fill: #222;
+  font-weight: 600;
+  font-size: 13px;
+}
+
+/* ------------------------------------------------------------------ */
+/* Channels: translating without the brain vs into the brain's space    */
+/* ------------------------------------------------------------------ */
+.align-compare {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  text-align: left;
+}
+
+.align-panel {
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0.9rem 1.1rem 1rem;
+}
+
+.align-panel.is-brain {
+  border-color: #9dc8f7;
+  background: #f4f9ff;
+}
+
+.align-panel.is-brain .story-tag {
+  color: #1b64be;
+}
+
+.align-flow {
+  display: grid;
+  grid-template-columns: minmax(0, 0.9fr) 7.5rem minmax(0, 1.7fr) 7.5rem minmax(0, 0.9fr);
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.6rem;
+}
+
+.align-models {
+  display: flex;
+  flex-direction: column;
+  gap: 0.35rem;
+}
+
+.align-models span {
+  display: block;
+  border: 1px solid #d5d5d5;
+  border-radius: 6px;
+  background: #fafafa;
+  padding: 0.25rem 0.55rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.9rem;
+  color: #2b2b2b;
+  white-space: nowrap;
+}
+
+.align-arrow {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  color: #8a8a8a;
+}
+
+.align-arrow b {
+  font-size: 1.8rem;
+  line-height: 1;
+  font-weight: 400;
+}
+
+.align-arrow small {
+  font-size: 0.8rem;
+  line-height: 1.3;
+  color: #5a5a5a;
+}
+
+.align-space {
+  border: 1px dashed #b9c6d6;
+  border-radius: 8px;
+  padding: 0.5rem 0.6rem 0.6rem;
+  background: rgba(255, 255, 255, 0.7);
+}
+
+.align-space-title {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #444;
+  margin-bottom: 0.4rem;
+  text-align: center;
+}
+
+.channel-row {
+  display: grid;
+  grid-template-columns: repeat(5, minmax(0, 1fr));
+  gap: 0.35rem;
+}
+
+.ch {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  min-height: 3.1rem;
+  border-radius: 6px;
+  border: 1px solid #9dc8f7;
+  background: #fff;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.95rem;
+  font-weight: 700;
+  color: #1a1a1a;
+  line-height: 1.15;
+}
+
+.ch small {
+  font-size: 0.72rem;
+  font-weight: 400;
+  color: #555;
+}
+
+.ch.is-blank {
+  border-color: #d5d5d5;
+  background: #f2f2f2;
+  color: #8a8a8a;
+  font-size: 1.2rem;
+}
+
+.align-end {
+  grid-column: 4 / 6;
+}
+
+.align-end p {
+  margin: 0;
+  font-size: 0.95rem;
+  line-height: 1.5;
+  color: #5a5a5a;
+}
+
+.align-brain {
+  grid-column: 5 / 6;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.blog-figure .align-brain img {
+  width: auto;
+  max-width: 100%;
+  max-height: 8.5rem;
+  mix-blend-mode: multiply;
+}
+
+.align-brain span {
+  margin-top: 0.3rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.85rem;
+  font-weight: 600;
+  color: #444;
+}
+
+@media screen and (max-width: 768px) {
+  .align-flow {
+    grid-template-columns: minmax(0, 1fr);
+    justify-items: center;
+  }
+
+  .align-models {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+  }
+
+  .align-arrow {
+    flex-direction: row;
+    gap: 0.5rem;
+  }
+
+  .align-arrow b {
+    transform: rotate(90deg);
+  }
+
+  .align-space {
+    width: 100%;
+  }
+
+  .align-end,
+  .align-brain {
+    grid-column: auto;
+    text-align: center;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Channels: foreground and background of the photo, in three models    */
+/* ------------------------------------------------------------------ */
+.fgbg-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 1rem;
+  text-align: left;
+}
+
+.fgbg-card {
+  display: grid;
+  grid-template-columns: minmax(0, 0.7fr) auto minmax(0, 3fr);
+  gap: 0.6rem;
+  align-items: center;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0.9rem 1rem 1rem;
+}
+
+.fgbg-photo .story-title {
+  font-size: 1.05rem;
+  margin-bottom: 0.5rem;
+}
+
+.blog-figure .fgbg-photo img {
+  border-radius: 4px;
+}
+
+.fgbg-maps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.3rem 0.6rem;
+}
+
+.fgbg-maps .cut-head {
+  font-size: 0.92rem;
+}
+
+.fgbg-key {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  gap: 0.5rem;
+  margin-top: 0.8rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.85rem;
+  color: #4a4a4a;
+}
+
+.fgbg-key-name {
+  margin-right: 0.4rem;
+  color: #6a6a6a;
+}
+
+.fgbg-key-bar {
+  width: 8rem;
+  height: 0.7rem;
+  border-radius: 2px;
+  background: linear-gradient(90deg, #201cef 0%, #ffffff 50%, #e53d32 100%);
+  border: 1px solid #dcdcdc;
+}
+
+.fgbg-arrow {
+  font-size: 1.6rem;
+  color: #8a8a8a;
+}
+
+@media screen and (max-width: 768px) {
+  .fgbg-card {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .fgbg-photo img {
+    max-width: 11rem;
+  }
+
+  .fgbg-arrow {
+    justify-self: center;
+    transform: rotate(90deg);
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Channels: photos and their grouping in three models                  */
+/* ------------------------------------------------------------------ */
+.cut-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: 0.5rem;
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0.8rem 1rem 1rem;
+}
+
+.cut-head {
+  align-self: end;
+  padding-bottom: 0.1rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  line-height: 1.25;
+  color: #1a1a1a;
+  text-align: center;
+}
+
+.cut-head small {
+  display: block;
+  font-size: 0.8rem;
+  font-weight: 400;
+  color: #6a6a6a;
+}
+
+.blog-figure .cut-grid img {
+  border-radius: 4px;
+}
+
+@media screen and (max-width: 768px) {
+  .cut-grid {
+    gap: 0.3rem;
+    padding: 0.6rem;
+  }
+
+  .cut-head {
+    font-size: 0.85rem;
+  }
+
+  .cut-head small {
+    font-size: 0.72rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Computation: the same question about two photos                      */
+/* (after the zebra example on the MLP Cache page)                      */
+/* ------------------------------------------------------------------ */
+.ask-card {
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0.9rem 1rem 0.8rem;
+}
+
+.ask-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+}
+
+.ask-col {
+  padding: 0.2rem 1rem 0.4rem;
+}
+
+.ask-col + .ask-col {
+  border-left: 2px solid #2b2b2b;
+}
+
+.ask-head {
+  margin: 0 0 0.1rem;
+  text-align: center;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1.15rem;
+  font-weight: 700;
+  color: #222;
+}
+
+.ask-sub {
+  margin: 0 0 0.75rem;
+  text-align: center;
+  font-size: 0.9rem;
+  color: #5a5a5a;
+}
+
+.ask-photo {
+  position: relative;
+  max-width: 15rem;
+  margin: 0 auto;
+}
+
+.blog-figure .ask-photo img {
+  border-radius: 4px;
+}
+
+.ask-photo svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.ask-photo .ring {
+  fill: none;
+}
+
+.ask-photo .ring.is-back {
+  stroke: #22a852;
+}
+
+.ask-photo .ring.is-asked {
+  stroke: #ec5f73;
+}
+
+.ask-photo text {
+  font-family: 'Google Sans', sans-serif;
+  font-weight: 700;
+  text-anchor: middle;
+  paint-order: stroke;
+  stroke: rgba(255, 255, 255, 0.92);
+  stroke-linejoin: round;
+}
+
+.ask-photo text.is-back {
+  fill: #168a40;
+}
+
+.ask-photo text.is-asked {
+  fill: #d93d55;
+}
+
+.ask-qa {
+  margin: 0.65rem 0 0;
+  text-align: center;
+  font-size: 0.98rem;
+  line-height: 1.9;
+  color: #222;
+}
+
+.ask-qa .is-seen {
+  background: rgba(201, 80, 15, 0.22);
+  border-radius: 3px;
+  padding: 2px 3px;
+  -webkit-box-decoration-break: clone;
+  box-decoration-break: clone;
+}
+
+.ask-qa .is-new {
+  background: rgba(58, 58, 58, 0.16);
+  border-radius: 3px;
+  padding: 2px 3px;
+  font-weight: 700;
+}
+
+.ask-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.4rem;
+  margin: 0.85rem 0 0;
+  padding-top: 0.7rem;
+  border-top: 1px solid #e6e6e6;
+  font-size: 0.92rem;
+  color: #222;
+}
+
+.ask-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.ask-key i {
+  width: 22px;
+  height: 14px;
+  border-radius: 3px;
+  flex: none;
+}
+
+.ask-key .k-seen {
+  background: rgba(201, 80, 15, 0.22);
+}
+
+.ask-key .k-new {
+  background: rgba(58, 58, 58, 0.16);
+}
+
+.ask-key .k-back {
+  width: 15px;
+  height: 15px;
+  border: 2px solid #22a852;
+  border-radius: 50%;
+}
+
+@media screen and (max-width: 768px) {
+  .ask-card {
+    padding: 0.6rem;
+  }
+
+  .ask-pair {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .ask-col {
+    padding: 0.2rem 0.4rem 0.7rem;
+  }
+
+  .ask-col + .ask-col {
+    border-left: 0;
+    border-top: 2px solid #2b2b2b;
+    padding-top: 0.75rem;
+  }
+
+  .ask-photo {
+    max-width: 13rem;
+  }
+
+  .ask-qa {
+    font-size: 0.92rem;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* Shape: the graph coordinates of the two photos                       */
+/* ------------------------------------------------------------------ */
+.coord-grid img {
+  width: 100%;
+  aspect-ratio: 1 / 1;
+  object-fit: cover;
+}
+
+.coord-grid .coord-key {
+  grid-column: 1 / -1;
+  margin-top: 0.4rem;
+}
+
+/* ------------------------------------------------------------------ */
+/* Shape: points in a plane, straight in the plane vs in the coordinates */
+/* (toy example from the Vibe Space paper)                              */
+/* ------------------------------------------------------------------ */
+.toy-card {
+  border: 1px solid #e3e3e3;
+  border-radius: 10px;
+  background: #fff;
+  padding: 0.9rem 1rem 0.8rem;
+}
+
+.toy-maps {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 0.6rem;
+}
+
+.toy-maps figure {
+  margin: 0;
+}
+
+.toy-maps img {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 4px;
+}
+
+.toy-maps span {
+  display: block;
+  margin-top: 0.25rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 0.9rem;
+  color: #4a4a4a;
+  text-align: center;
+}
+
+.toy-card .coord-key {
+  margin-top: 0.5rem;
+}
+
+.toy-pair {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+  gap: 1.2rem;
+  margin-top: 0.9rem;
+  padding-top: 0.8rem;
+  border-top: 1px solid #e6e6e6;
+}
+
+.toy-head {
+  margin: 0 0 0.3rem;
+  font-family: 'Google Sans', sans-serif;
+  font-size: 1rem;
+  font-weight: 600;
+  color: #1a1a1a;
+  text-align: center;
+}
+
+.toy-plot {
+  position: relative;
+}
+
+.toy-plot img {
+  display: block;
+  width: 100%;
+  height: auto;
+}
+
+.toy-plot svg {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: visible;
+}
+
+.toy-plot text {
+  font-family: 'Google Sans', sans-serif;
+  font-size: 34px;
+  font-weight: 700;
+  fill: #1a1a1a;
+  paint-order: stroke;
+  stroke: #fff;
+  stroke-width: 6px;
+}
+
+.toy-plot text.toy-axis {
+  font-size: 22px;
+  font-weight: 500;
+  fill: #333;
+  stroke-width: 4px;
+}
+
+.toy-straight {
+  stroke: #3a3a3a;
+  stroke-width: 3.5;
+  stroke-dasharray: 11 8;
+  fill: none;
+}
+
+.toy-key {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 0.35rem 1.4rem;
+  margin: 0.7rem 0 0;
+  padding-top: 0.6rem;
+  border-top: 1px solid #e6e6e6;
+  font-size: 0.92rem;
+  color: #222;
+}
+
+.toy-key span {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.45rem;
+}
+
+.toy-key i {
+  flex: none;
+}
+
+.toy-key .k-straight {
+  width: 26px;
+  height: 0;
+  border-top: 3px dashed #3a3a3a;
+}
+
+.toy-key .k-path {
+  width: 26px;
+  height: 10px;
+  border-radius: 5px;
+  background: linear-gradient(90deg, #d6604d 0%, #f2f2f2 50%, #4a6fe3 100%);
+}
+
+@media screen and (max-width: 560px) {
+  .toy-pair {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.9rem;
+  }
+
+  .toy-plot {
+    max-width: 330px;
+    margin: 0 auto;
+  }
+}
+
+/* ------------------------------------------------------------------ */
+/* M-space: figures with rotating 3D views                              */
+/* ------------------------------------------------------------------ */
+  /* M-space section: figures with rotating 3D views */
+  #next .ms-card { border: 1px solid #e3e3e3; border-radius: 10px; background: #fff; padding: 0.9rem 1rem 0.8rem; }
+  #next .ms-trio { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 0.8fr) minmax(0, 1fr); gap: 0.9rem; align-items: center; }
+  #next .ms-pair { display: grid; grid-template-columns: minmax(0, 0.8fr) minmax(0, 1fr); gap: 1rem; align-items: center; }
+  #next .ms-row + .ms-row { margin-top: 0.9rem; padding-top: 0.8rem; border-top: 1px solid #e6e6e6; }
+  #next .ms-row-title { margin: 0 0 0.45rem; font-family: 'Google Sans', sans-serif; font-size: 1rem; font-weight: 600; color: #1a1a1a; text-align: left; }
+  #next .ms-panel p { margin: 0 0 0.3rem; font-family: 'Google Sans', sans-serif; font-size: 0.92rem; color: #4a4a4a; text-align: center; }
+  #next .blog-figure .ms-panel video { border-radius: 0; }
+  #next .ms-space { border: 1px solid #d6d6d6; }
+  #next .ms-key { display: flex; flex-wrap: wrap; justify-content: center; gap: 0.35rem 1.4rem; margin: 0.7rem 0 0; padding-top: 0.6rem; border-top: 1px solid #e6e6e6; font-size: 0.92rem; color: #222; }
+  #next .ms-key span { display: inline-flex; align-items: center; gap: 0.45rem; }
+  #next .ms-key i { flex: none; }
+  #next .ms-key .k-line { width: 26px; height: 8px; border-radius: 4px; background: linear-gradient(90deg, #d6604d 0%, #9a7fb0 50%, #4a6fe3 100%); }
+  #next .ms-key .k-data { width: 9px; height: 9px; border-radius: 50%; background: #999; }
+  #next .ms-key .k-ink { width: 9px; height: 9px; border-radius: 50%; background: #111; }
+  #next .ms-key .k-pos { width: 26px; height: 10px; border-radius: 2px; background: linear-gradient(90deg, #eea8a3, #f5dd9e 50%, #b8e3b3); }
+  #next .in-short { background: #fff; }
+  @media screen and (max-width: 640px) {
+    #next .ms-trio, #next .ms-pair { grid-template-columns: minmax(0, 1fr); gap: 0.7rem; }
+    #next .ms-panel { max-width: 360px; margin: 0 auto; width: 100%; }
+  }
+
+
+/* M-space: Nystrom vs append-one box */
+#next .ms-ext .blog-figure { max-width: none; }
+#next .ms-ext .ext-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 0.35rem 0.5rem; align-items: end; }
+#next .ms-ext .ext-grid img { display: block; width: 100%; height: auto; border: 1px solid #d6d6d6; }
+#next .ms-ext .ext-col { margin: 0; font-family: 'Google Sans', sans-serif; font-size: 0.85rem; color: #4a4a4a; text-align: center; }
+#next .ms-ext .ext-row { grid-column: 1 / -1; margin: 0.5rem 0 0; font-family: 'Google Sans', sans-serif; font-size: 0.95rem; font-weight: 600; color: #1a1a1a; text-align: left; }
+#next .ms-key .k-val { width: 64px; height: 10px; border-radius: 2px; border: 1px solid #dcdcdc; background: linear-gradient(90deg, #053061 0%, #327cb7 15%, #90c4dd 30%, #f7f6f6 50%, #f3a481 70%, #c43b3c 85%, #67001f 100%); }
+@media screen and (max-width: 640px) {
+  #next .ms-ext .ext-scroll { overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  #next .ms-ext .ext-grid { width: 560px; }
+}
+
+/* Vibe Space: flag-loss ablation rows */
+.flag-abl { display: grid; grid-template-columns: 6.2rem minmax(0, 1fr); gap: 0.45rem 0.7rem; align-items: center; }
+.flag-abl img { display: block; width: 100%; height: auto; }
+.flag-abl .fa-label { margin: 0; font-family: 'Google Sans', sans-serif; font-size: 0.85rem; line-height: 1.25; color: #4a4a4a; text-align: right; }
+.flag-abl .fa-ends { grid-column: 2; display: flex; justify-content: space-between; margin: 0; font-family: 'Google Sans', sans-serif; font-size: 0.85rem; color: #4a4a4a; }
+@media screen and (max-width: 640px) {
+  .flag-abl { grid-template-columns: minmax(0, 1fr); gap: 0.2rem; }
+  .flag-abl .fa-label { text-align: left; margin-top: 0.35rem; }
+  .flag-abl .fa-ends { grid-column: 1; }
+}
+
+/* The brain: two synced videos side by side, same height */
+.brain-anim { display: flex; align-items: center; gap: 0.9rem; }
+.brain-anim video { display: block; min-width: 0; width: 100%; height: auto; background: #fff; }
+.brain-anim .ba-grid { flex: 1.782 1 0; }
+.brain-anim .ba-map { flex: 1.042 1 0; }
+@media screen and (max-width: 640px) {
+  .brain-anim { flex-direction: column; gap: 0.6rem; }
+  .brain-anim .ba-grid, .brain-anim .ba-map { flex: none; }
+}
