@@ -33,6 +33,7 @@
       <li><a href="#channels" class="toc-link"><i class="fas fa-th"></i>Channels</a></li>
       <li><a href="#features" class="toc-link"><i class="fas fa-project-diagram"></i>Features</a></li>
       <li><a href="#shape" class="toc-link"><i class="fas fa-bezier-curve"></i>Shape</a></li>
+      <li><a href="#computation" class="toc-link"><i class="fas fa-calculator"></i>Computation</a></li>
       <li><a href="#next" class="toc-link"><i class="fas fa-forward"></i>What's next</a></li>
     </ul>
   </div>
@@ -759,6 +760,127 @@
   </div>
 </section>
 
+<!-- 8. Computation -->
+<section id="computation" class="blog-section">
+  <div class="blog-prose">
+    <h2>Real inputs fill only a thin part of the space. Does a layer need its full calculation in that part?</h2>
+    <p class="blog-answer">No. Within each group, the layer's MLP is nearly a straight line in the graph coordinates, so the MLP's result can be interpolated from results the MLP has already computed.</p>
+    <p>
+      In every layer, a block called the MLP runs a large calculation on each piece of the input.
+      The MLP can take any point of the space as input, but real inputs come only from the thin part.
+    </p>
+    <p>
+      Take a model that answers questions about pictures, and ask the model &ldquo;What instrument is he playing?&rdquo; about the violinist, then about the guitarist.
+      The words repeat, and so do the suit and the wall.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="ask-card">
+      <div class="ask-pair">
+        <div class="ask-col">
+          <p class="ask-head">First question</p>
+          <p class="ask-sub">Everything is computed.</p>
+          <div class="ask-photo">
+            <img src="./static/images/violinist.jpg" alt="The violinist photo. The violin, the man's dark suit and the plain wall behind him are circled." loading="lazy">
+            <svg viewBox="0 0 446 448" aria-hidden="true">
+              <circle class="ring is-back" cx="80" cy="322" r="56" stroke-width="5"/>
+              <text class="is-back" x="80" y="420" font-size="30" stroke-width="4">suit</text>
+              <circle class="ring is-back" cx="368" cy="96" r="54" stroke-width="5"/>
+              <text class="is-back" x="368" y="192" font-size="30" stroke-width="4">wall</text>
+              <circle class="ring is-asked" cx="262" cy="268" r="74" stroke-width="5"/>
+              <text class="is-asked" x="322" y="388" font-size="30" stroke-width="4">violin</text>
+            </svg>
+          </div>
+          <p class="ask-qa">Q: &ldquo;What instrument is he playing?&rdquo;<br>A: &ldquo;A violin.&rdquo;</p>
+        </div>
+        <div class="ask-col">
+          <p class="ask-head">Later question</p>
+          <p class="ask-sub">Most of the question has been seen before.</p>
+          <div class="ask-photo">
+            <img src="./static/images/guitarist.jpg" alt="The guitarist photo. The guitar, the man's dark suit and the plain wall behind him are circled." loading="lazy">
+            <svg viewBox="0 0 774 774" aria-hidden="true">
+              <circle class="ring is-back" cx="208" cy="246" r="62" stroke-width="8.5"/>
+              <text class="is-back" x="78" y="264" font-size="52" stroke-width="7">suit</text>
+              <circle class="ring is-back" cx="668" cy="520" r="80" stroke-width="8.5"/>
+              <text class="is-back" x="668" y="662" font-size="52" stroke-width="7">wall</text>
+              <circle class="ring is-asked" cx="300" cy="452" r="152" stroke-width="8.5"/>
+              <text class="is-asked" x="330" y="676" font-size="52" stroke-width="7">guitar</text>
+            </svg>
+          </div>
+          <p class="ask-qa">Q: &ldquo;<span class="is-seen">What instrument is he playing?</span>&rdquo;<br>A: &ldquo;A <span class="is-new">guitar</span>.&rdquo;</p>
+        </div>
+      </div>
+      <p class="ask-key">
+        <span><i class="k-seen"></i>Seen before: looked up</span>
+        <span><i class="k-new"></i>New: computed</span>
+        <span><i class="k-back"></i>Picture content that comes back</span>
+      </p>
+    </div>
+    <figcaption>
+      <strong>The same question about two photos.</strong>
+      The second question has a different answer and still repeats most of the work, because what comes back are pieces of the calculation, not finished answers.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The MLP has no memory, so the MLP runs in full both times, on inputs that land in the same few neighborhoods.
+      In a neighborhood the MLP has already seen, a new result can be filled in from the results nearby instead of computed.
+    </p>
+    <p>
+      Filling in between known results is interpolation. The blend solved the same problem for images, with the same graph coordinates.
+      In the ambient space, the thin part that real inputs fill is curved, so a straight-line formula holds only over a tiny patch, just as the straight line between the two photos gave blurred images.
+      In the graph coordinates, the thin part lies flat: a few numbers instead of hundreds, and two inputs are close only when the model treats them alike.
+      So in the graph coordinates, one straight-line formula holds across a whole neighborhood.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="sketch-card">
+      <p class="sketch-key">
+        <span><i class="is-hit"></i>Looked up: the stored formula</span>
+        <span><i class="is-miss"></i>Computed: the original MLP</span>
+      </p>
+      <div id="mlp-sketch"></div>
+    </div>
+    <figcaption>
+      <strong>Looking up instead of computing.</strong>
+      The dark curve is the MLP, drawn over one graph coordinate of its input. Where inputs pile up (grey), a short straight piece (orange) is stored in place of the MLP.
+      An input that lands on a stored piece is looked up. Other inputs go to the full MLP.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      So for each neighborhood we store one small straight-line formula in the graph coordinates, fitted to the MLP's results in that neighborhood.
+      The groups of the cut decide how big a neighborhood may be.
+      One formula cannot match the MLP across a coarse group, so we follow the splits into finer groups until the formula stays within a set error.
+    </p>
+    <details class="blog-details">
+      <summary>See the groups set the size of a neighborhood, on a toy example</summary>
+      <figure class="blog-figure">
+        <small class="scroll-hint">swipe sideways to see the whole figure</small>
+        <div class="blog-scroll">
+          <img src="./static/images/mlp_toy.webp" alt="Left: a toy function drawn as a colored disk, with recorded inputs marked as crosses that cluster in part of the disk. Middle: the inputs are split into two groups at depth 2 and into smaller groups at depth 4, and a simple formula is fitted in each group. The formulas of the two big groups do not look like the original and are rejected. Four of the smaller groups match and are accepted. Right: only the area of those four groups is marked cache hit. The rest of the disk is gray and marked cache miss." loading="lazy">
+        </div>
+        <figcaption>
+          Left: a toy function, colored by its value, with recorded inputs (crosses).
+          With two big groups (depth 2), neither formula looks like the original, so both are rejected.
+          Split further (depth 4), four smaller groups match and are accepted.
+          Lookups happen only inside those four groups (right).
+        </figcaption>
+      </figure>
+    </details>
+    <p>
+      On Qwen3.5-9B, about one in four of the MLP's calculations land where one formula is enough, on pictures that were not used to fit the formulas.
+      These calculations are the repeated parts: the fixed wording of the questions, and the backgrounds.
+    </p>
+    <p class="in-short"><strong>In short</strong>The blend and the cache solve one problem, interpolation, and both work in the graph coordinates, where the thin part of the space lies flat. A quarter of a layer's calculations are predictable enough to interpolate.</p>
+    <p class="story-link">Full story: <a href="https://huzeyann.github.io/mlp-cache.html" target="_blank">MLP Cache</a></p>
+  </div>
+</section>
+
 <!-- What's next -->
 <section id="next" class="blog-section blog-takeaway">
   <div class="blog-prose">
@@ -904,6 +1026,7 @@
       <li><span class="step-name">Channels</span><span><a href="https://huzeyann.github.io/AlignedCut/" target="_blank">AlignedCut</a> <small>· arXiv</small></span></li>
       <li><span class="step-name">Features</span><span><a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut-pytorch</a> <small>· open-source library</small></span></li>
       <li><span class="step-name">Shape</span><span><a href="https://huzeyann.github.io/VibeSpace-webpage/" target="_blank">Vibe Space</a> <small>· CVPR 2026</small></span></li>
+      <li><span class="step-name">Computation</span><span><a href="https://huzeyann.github.io/mlp-cache.html" target="_blank">MLP Cache</a> <small>· arXiv preprint coming soon</small></span></li>
       <li><span class="step-name">Off the data</span><span>M-space <small>· in progress</small></span></li>
     </ul>
   </div>
@@ -924,6 +1047,77 @@
 </section>
 
 
+
+<script>
+/* The MLP drawn as a function of one graph coordinate of its input (after the sketch on the MLP Cache page).
+   Grey shows how often inputs land at each place. Where they pile up, a stored straight piece replaces the curve. */
+(function () {
+  'use strict';
+  var host = document.getElementById('mlp-sketch');
+  if (!host) return;
+  var SVG = 'http://www.w3.org/2000/svg';
+  function s(tag, attrs, text) {
+    var e = document.createElementNS(SVG, tag);
+    for (var k in attrs) e.setAttribute(k, attrs[k]);
+    if (text != null) e.textContent = text;
+    return e;
+  }
+  var HIT = '#c9500f', HIT_SOFT = 'rgba(201, 80, 15, 0.12)', MISS = '#3a3a3a', DENSITY = '#d9d9d9', RULE = '#bdbdbd';
+  function f(x) { return 0.16 + 0.10 * x + 0.56 * Math.exp(-Math.pow((x - 0.47) / 0.075, 2)) + 1.1 * Math.pow(Math.max(0, x - 0.66), 2); }
+  var REG = [[0.07, 0.25], [0.385, 0.44], [0.50, 0.555]];
+  function dens(x) {
+    return 0.45 + Math.exp(-Math.pow((x - 0.16) / 0.05, 2)) + 0.9 * Math.exp(-Math.pow((x - 0.4125) / 0.02, 2)) + 0.9 * Math.exp(-Math.pow((x - 0.5275) / 0.02, 2));
+  }
+  var YMAX = 0.9, DMAX = 1.45;
+  function region(x) { for (var i = 0; i < REG.length; i++) if (x >= REG[i][0] && x <= REG[i][1]) return REG[i]; return null; }
+  function stored(x, r) { return f(r[0]) + (f(r[1]) - f(r[0])) * (x - r[0]) / (r[1] - r[0]); }
+
+  function build() {
+    var W = Math.max(260, host.clientWidth);
+    var H = Math.round(Math.min(380, Math.max(250, W * 0.56)));
+    var small = W < 520;
+    var m = { l: 30, r: 10, t: 48, b: 34 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
+    function X(x) { return m.l + x * pw; }
+    function Y(v) { return m.t + ph * (1 - v / YMAX); }
+    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
+      'aria-label': 'Sketch: the MLP drawn as a curve over one graph coordinate of its input. Three shaded neighborhoods mark where inputs pile up. In each, a short straight line replaces the curve. Inputs that land in a shaded neighborhood are answered from the stored line. Inputs elsewhere are computed by the original MLP.' });
+    var i, x, d;
+    REG.forEach(function (r) { svg.appendChild(s('rect', { x: X(r[0]), y: m.t, width: X(r[1]) - X(r[0]), height: ph, fill: HIT_SOFT })); });
+    d = 'M' + X(0) + ',' + Y(0);
+    for (i = 0; i <= 240; i++) { x = i / 240; d += 'L' + X(x).toFixed(1) + ',' + (Y(0) - dens(x) / DMAX * ph * 0.13).toFixed(1); }
+    d += 'L' + X(1) + ',' + Y(0) + 'Z';
+    svg.appendChild(s('path', { d: d, fill: DENSITY }));
+    svg.appendChild(s('line', { x1: m.l, x2: m.l, y1: m.t, y2: Y(0), stroke: RULE, 'stroke-width': 1 }));
+    svg.appendChild(s('line', { x1: m.l, x2: X(1), y1: Y(0), y2: Y(0), stroke: RULE, 'stroke-width': 1 }));
+    d = '';
+    for (i = 0; i <= 300; i++) { x = i / 300; d += (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(f(x)).toFixed(1); }
+    svg.appendChild(s('path', { d: d, fill: 'none', stroke: MISS, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
+    REG.forEach(function (r) {
+      svg.appendChild(s('line', { x1: X(r[0]), y1: Y(f(r[0])), x2: X(r[1]), y2: Y(f(r[1])), stroke: HIT, 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
+    });
+    [0.11, 0.2, 0.415, 0.53, 0.3, 0.8].forEach(function (x) {
+      var r = region(x), color = r ? HIT : MISS, v = r ? stored(x, r) : f(x);
+      svg.appendChild(s('line', { x1: X(x), x2: X(x), y1: Y(0), y2: Y(v), stroke: color, 'stroke-width': 1.5, opacity: 0.45 }));
+      svg.appendChild(s('circle', { cx: X(x), cy: Y(v), r: 5.5, fill: color, stroke: '#fff', 'stroke-width': 2 }));
+    });
+    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 26, 'class': 't-lab' }, 'Familiar neighborhoods'));
+    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 9 }, small ? 'inputs keep landing here' : 'inputs keep landing here, a stored piece answers'));
+    svg.appendChild(s('text', { x: X(1), y: m.t - 26, 'class': 't-lab', 'text-anchor': 'end' }, 'Everywhere else'));
+    svg.appendChild(s('text', { x: X(1), y: m.t - 9, 'text-anchor': 'end' }, small ? 'the full MLP' : 'the full MLP computes'));
+    svg.appendChild(s('text', { x: 12, y: m.t + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (m.t + ph / 2) + ')' }, 'MLP output'));
+    svg.appendChild(s('text', { x: m.l, y: H - 10 }, small ? 'Graph coordinate (grey: how often inputs land)' : 'Graph coordinate of the input (grey: how often inputs land there)'));
+    host.replaceChildren(svg);
+  }
+
+  build();
+  var lastW = host.clientWidth;
+  if ('ResizeObserver' in window) {
+    new ResizeObserver(function () {
+      var w = host.clientWidth; if (Math.abs(w - lastW) > 4) { lastW = w; build(); }
+    }).observe(host);
+  }
+})();
+</script>
 
 </body>
 </html>
