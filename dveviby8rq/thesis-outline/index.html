@@ -4,8 +4,8 @@
   <meta charset="utf-8">
   <meta name="robots" content="noindex, nofollow">
   <meta name="referrer" content="no-referrer">
-  <meta name="description" content="Thesis outline of Huzheng Yang: what a vision model does inside when it looks at a photo.">
-  <meta name="keywords" content="Thesis, Vision Models, Interpretability, Brain Encoding Model, Normalized Cut, Manifold, CLIP, DINOv2, MAE">
+  <meta name="description" content="Thesis outline of Huzheng Yang: explaining the intermediate features of vision models, first against the human visual cortex, then against the manifold of the model's own features.">
+  <meta name="keywords" content="Thesis, Vision Models, Interpretability, Brain Encoding Model, Normalized Cut, Spectral Clustering, Manifold, CLIP, DINOv2, MAE">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Exploring the Internal Mechanisms of Vision Models</title>
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🎻</text></svg>">
@@ -14,9 +14,12 @@
         rel="stylesheet">
 
   <link rel="stylesheet" href="./static/css/bulma.min.css">
+  <link rel="stylesheet" href="./static/katex/katex.min.css">
   <link rel="stylesheet" href="./static/css/index.css">
 
   <script defer src="./static/js/fontawesome.all.min.js"></script>
+  <script defer src="./static/katex/katex.min.js"></script>
+  <script defer src="./static/katex/auto-render.min.js"></script>
   <script src="./static/js/index.js"></script>
 </head>
 <body>
@@ -26,15 +29,14 @@
   <div class="toc-container">
     <ul class="toc-menu">
       <li><a href="#" class="toc-link"><i class="fas fa-home"></i>Overview</a></li>
-      <li><a href="#probe" class="toc-link"><i class="fas fa-search"></i>Probes</a></li>
       <li><a href="#brain" class="toc-link"><i class="fas fa-brain"></i>The brain</a></li>
       <li><a href="#bridge" class="toc-link"><i class="fas fa-link"></i>The bridge</a></li>
       <li><a href="#layers" class="toc-link"><i class="fas fa-layer-group"></i>Layers</a></li>
       <li><a href="#channels" class="toc-link"><i class="fas fa-th"></i>Channels</a></li>
       <li><a href="#features" class="toc-link"><i class="fas fa-project-diagram"></i>Features</a></li>
-      <li><a href="#shape" class="toc-link"><i class="fas fa-bezier-curve"></i>Shape</a></li>
-      <li><a href="#computation" class="toc-link"><i class="fas fa-calculator"></i>Computation</a></li>
-      <li><a href="#next" class="toc-link"><i class="fas fa-forward"></i>What's next</a></li>
+      <li><a href="#shape" class="toc-link"><i class="fas fa-bezier-curve"></i>Vibe Space</a></li>
+      <li><a href="#next" class="toc-link"><i class="fas fa-border-none"></i>M-space</a></li>
+      <li><a href="#remaining" class="toc-link"><i class="fas fa-forward"></i>Remaining work</a></li>
     </ul>
   </div>
 </nav>
@@ -62,21 +64,162 @@
   </div>
 </section>
 
-<!-- Opening -->
-<section id="teaser" class="blog-section" style="padding-top: 0.5rem;">
+<!-- Thesis statement and contributions -->
+<section id="overview" class="blog-section" style="padding-top: 0.5rem;">
   <div class="blog-prose">
-    <h2>What does a vision model do inside when it looks at a photo?</h2>
+    <h2>Thesis statement</h2>
     <p class="blog-lead">
-      A vision model can look at this photo and tell that a man is playing the violin.
-      On the way, the photo passes through 12 layers, and each layer rewrites the photo as a new set of numbers.
-      Nobody can say what layer 7 does.
+      This thesis explains the intermediate features of a vision model, first against the human visual cortex and then from the features alone.
+      With the brain: a brain encoding model lets each voxel select the layers and channels that predict the voxel's fMRI response, and the known function of each cortical region explains the features the region selects.
+      Without the brain: the features of many images form one large affinity graph, the leading eigenvectors of the graph give the most salient features of the whole graph, and the same spectral coordinates are used to generate new images.
+    </p>
+
+    <h3 class="sub-head">Contributions</h3>
+    <p class="contrib-part">Part 1 · With the brain: from the voxel to the layer to the channel</p>
+    <ol class="contrib-list">
+      <li>
+        <strong>The tool: each voxel selects the features that predict the voxel.</strong>
+        Memory Encoding Model, a brain encoding model, lets each voxel learn where to look in the image and which layers to read.
+        The selection receives no supervision and recovers the retinotopic map and the order of the layers.
+        The model won the Algonauts 2023 challenge.
+        <span class="venue">arXiv 2023</span>
+      </li>
+      <li>
+        <strong>Layers: the selection, extended to every layer of many backbones, maps each layer onto the cortex.</strong>
+        The encoding model, FactorTopy, explains a layer by the cortical regions that select the layer.
+        The division of work among the layers is set by the training objective, not by the architecture: CLIP's layers follow the cortical hierarchy, more closely as model and data grow, and a brain-aligned hierarchy is the most robust under fine-tuning.
+        <span class="venue">Brain Decodes Deep Nets, CVPR 2024</span>
+      </li>
+      <li>
+        <strong>Channels: one space for the channels of all layers and models, with a cortical descriptor for each channel.</strong>
+        One label for a layer is coarse.
+        AlignedCut aligns the channels of every layer of CLIP, DINOv2 and MAE by brain prediction, so each channel is described by the cortical regions the channel predicts.
+        One Normalized Cut over the 7 million aligned patch features finds the same visual concepts in the three models, with figure-ground separation encoded before object categories.
+        <span class="venue">arXiv 2024</span>
+      </li>
+    </ol>
+    <p class="contrib-part">Part 2 · Without the brain: from explanation to generation</p>
+    <ol class="contrib-list" start="4">
+      <li>
+        <strong>Scale: Normalized Cut without the brain, over many images at once.</strong>
+        In AlignedCut, Normalized Cut finds the clusters and the brain describes the clusters.
+        Without the brain, a cluster has no descriptor and no absolute reference, since a different set of images gives different clusters; the graph needs no scarce recordings, so the graph grows to millions of nodes. ncut-pytorch computes the eigenvectors in time linear in the number of nodes.
+        With many images in one graph, the leading eigenvectors are the most salient features of the whole graph: a hierarchy of semantics in images, video and text, what CLIP, DINO and SAM each keep, the division of work between queries and keys in attention, and two feature phases in a diffusion model.
+        <span class="venue">open-source library</span>
+      </li>
+      <li>
+        <strong>Generation: the spectral coordinates that explain the features also create new images.</strong>
+        With only two images in the graph, the leading eigenvectors mark the attribute the two images share.
+        Vibe Space ties a latent space of about six dimensions to the spectral coordinates by a flag loss, so a straight line in the latent space decodes to a path on the feature manifold, through images that keep the shared attribute.
+        <span class="venue">CVPR 2026</span>
+      </li>
+      <li>
+        <strong>The negative space: the same design, with the geometry constrained where there is no data.</strong>
+        The line between two images runs through the part of the latent space that holds no data, where Vibe Space leaves the geometry unconstrained.
+        M-space extends the eigenvectors there one point at a time, where Nyström propagation gives Voronoi cells, so a path through a region with no data decodes onto the manifold.
+        A less rigid flag loss lets the latent space unfold a folded manifold.
+        <span class="venue">in progress</span>
+      </li>
+    </ol>
+    <p class="contrib-thread">
+      One loss recurs in contributions 3, 5 and 6: a learned map between two spaces is constrained by comparing Gram matrices of graph eigenvectors, in the eigen-constraint of AlignedCut, the flag loss of Vibe Space and the loss of M-space.
+    </p>
+
+    <p class="box-tools">
+      <button type="button" id="toggle-boxes" class="box-toggle" aria-pressed="false">Expand all boxes</button>
+      <span class="box-legend">
+        <span class="lg is-method">Method</span><span class="lg is-setup">Setup</span><span class="lg is-results">Results</span><span class="lg is-related">Related work</span>
+      </span>
+    </p>
+  </div>
+</section>
+
+<!-- Introduction -->
+<section id="teaser" class="blog-section">
+  <div class="blog-prose">
+    <h2>What do the intermediate layers of a vision model compute?</h2>
+    <p>
+      From the output of the last layer, CLIP matches the photo of a violinist with the caption &ldquo;a man playing the violin&rdquo;.
+      For the layers in between, existing methods explain one function or one unit at a time.
+      A linear probe (Alain and Bengio, 2016) trains a linear readout from the features of a layer to a labeled task, and the layer where the readout is most accurate is read as computing the labeled function.
+      One function is one task, and every task needs a labeled dataset.
+      Network dissection and feature visualization explain one unit, a single channel of one layer.
+      Similarity measures such as CKA compare two models without saying what either model computes.
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Linear probe</summary>
+      <p>
+        For an image \(x\), layer \(l\) of a frozen model gives features \(h_l(x) \in \mathbb{R}^{P \times C}\), with \(P\) patches and \(C\) channels.
+        A probe is a linear map \(g_l(h) = W_l h + b_l\), trained on labeled pairs \((x, y)\) with a classification or regression loss.
+        The score \(s_l\) is the accuracy of \(g_l\) on held-out data, and the layer assigned to the task is
+      </p>
+      \[ l^{*} = \arg\max_{l}\; s_l . \]
+      <p>
+        If the probe for edges is most accurate at layer 4 and the probe for faces at layer 8, layer 4 is read as computing edges and layer 8 as computing faces.
+        With a regression loss, the target \(y\) can be any measured quantity. In Part 1 the target is the fMRI response of one voxel.
+      </p>
+      <figure class="blog-figure is-medium">
+    <img src="./static/images/probe_violin.jpg" alt="Two plots of score against layer. The edge detection curve peaks at layer 4 and the face recognition curve at layer 8. Next to them, an edge map of the violinist photo and the same photo with a box around his face. On the right, a row of twelve layers from blue to red, with the edge map placed on layer 4 and the face image on layer 8." loading="lazy">
+    <figcaption>
+      <strong>Probing with two tasks.</strong>
+      Each curve is the score of one task across the 12 layers, and the star marks the best layer.
+    </figcaption>
+  </figure>
+    </details>
+
+    <details class="tech-box is-related">
+      <summary><span class="box-kind">Related work</span>Existing methods for explaining intermediate features</summary>
+      <div class="blog-table-wrap is-text">
+        <table class="table">
+          <thead>
+            <tr><th>Method</th><th>What the method gives</th><th>Difference from this thesis</th></tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Linear probes<br><small>Alain and Bengio, 2016</small></td>
+              <td>The accuracy of a linear readout from one layer to one labeled task.</td>
+              <td>One function per labeled dataset. The visual cortex supplies regression targets in regions with a known function and a known order.</td>
+            </tr>
+            <tr>
+              <td>Network dissection, feature visualization, attribution<br><small>Bau et al., 2017; Olah et al., 2017; Selvaraju et al., 2017</small></td>
+              <td>A concept label, a preferred image or a saliency map for one unit or one decision.</td>
+              <td>One unit of one model at a time. A feature space is defined up to a linear transform, so single units are one basis among many. Parts 1 and 2 work with the whole feature vector of a patch.</td>
+            </tr>
+            <tr>
+              <td>Representation similarity: RSA, CKA<br><small>Kriegeskorte et al., 2008; Kornblith et al., 2019</small></td>
+              <td>A similarity score between two representations.</td>
+              <td>A score between two models or layers, without a description of what either computes.</td>
+            </tr>
+            <tr>
+              <td>Brain encoding models and Brain-Score<br><small>Yamins et al., 2014; Schrimpf et al., 2018</small></td>
+              <td>How well the features of a model predict neural responses. Brain-Score ranks models by this prediction score.</td>
+              <td>Brain-Score compares different models with each other and does not compare the layers within one model. Part 1 maps every layer of one model onto the cortex, and uses the cortex to explain the model, the reverse of the usual direction.</td>
+            </tr>
+            <tr>
+              <td>Rosetta neurons<br><small>Dravid et al., 2023</small></td>
+              <td>Single channels matched one to one across models.</td>
+              <td>AlignedCut learns a linear alignment of all channels and clusters patch features in the aligned space, so a concept spread over several channels is still matched.</td>
+            </tr>
+            <tr>
+              <td>Sparse autoencoders<br><small>Bricken et al., 2023</small></td>
+              <td>A sparse dictionary of features for the activations of one layer.</td>
+              <td>A dictionary feature has no descriptor of its own; it is named afterwards from its top activations. Each AlignedCut channel corresponds to cortical regions, and each region has a known function.</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </details>
+
+    <p>
+      This thesis explains all the layers and all the channels of a model together: in Part 1 with the human visual cortex as the reference, in Part 2 from the model's own features.
     </p>
   </div>
 
   <figure class="blog-figure is-medium">
     <div class="flow">
       <div class="flow-step">
-        <div class="panel-label">A photo goes in</div>
+        <div class="panel-label">Input image</div>
         <img src="./static/images/violinist.jpg" alt="Black-and-white photo of a man in a dark suit playing the violin in front of a plain wall. His face, both hands, the bow and the strings are clearly visible.">
       </div>
       <div class="flow-arrow" aria-hidden="true">&rarr;</div>
@@ -92,12 +235,12 @@
       </div>
       <div class="flow-arrow" aria-hidden="true">&rarr;</div>
       <div class="flow-step">
-        <div class="panel-label">An answer comes out</div>
+        <div class="panel-label">Output</div>
         <div class="flow-answer">&ldquo;A man playing the violin.&rdquo;</div>
       </div>
     </div>
     <figcaption>
-      The 12 layers are a vision model, such as CLIP.
+      The 12 transformer layers of a ViT-B, such as CLIP.
     </figcaption>
   </figure>
 
@@ -106,57 +249,63 @@
 
 <div class="part-label"><span>Part 1 · The brain as the reference</span></div>
 
-<!-- 1. Probes -->
-<section id="probe" class="blog-section">
-  <div class="blog-prose">
-    <h2>How do you find out what a layer does?</h2>
-    <p class="blog-answer">Give the model a task you understand, and see which layer does the task best.</p>
-    <p>
-      This test is called a probe.
-      Take a task whose meaning is clear, such as finding the edges in our photo: the bow, the strings, the outline of the face.
-      Train a small predictor on each of the 12 layers to find those edges.
-      If layer 4 predicts the edges best, layer 4 computes something like edges.
-      If layer 8 is best at recognizing the violinist's face, layer 8 computes something like faces.
-    </p>
-    <p>
-      One probe explains one function.
-      A model does far more than we have tasks for, and a probe only finds what somebody thought to test.
-    </p>
-  </div>
-
-  <figure class="blog-figure is-medium">
-    <img src="./static/images/probe_violin.jpg" alt="Two plots of score against layer. The edge detection curve peaks at layer 4 and the face recognition curve at layer 8. Next to them, an edge map of the violinist photo and the same photo with a box around his face. On the right, a row of twelve layers from blue to red, with the edge map placed on layer 4 and the face image on layer 8." loading="lazy">
-    <figcaption>
-      <strong>Probing with two tasks.</strong>
-      Each curve is the score of one task across the 12 layers, and the star marks the best layer.
-    </figcaption>
-  </figure>
-
-  <div class="blog-prose">
-    <p class="in-short"><strong>In short</strong>A layer is explained by the tasks it predicts best. The hard part is having enough tasks.</p>
-  </div>
-</section>
-
 <!-- 2. The brain -->
 <section id="brain" class="blog-section">
   <div class="blog-prose">
-    <h2>Where do enough tasks come from?</h2>
-    <p class="blog-answer">From the visual brain: about 38,000 tasks whose meaning is already known.</p>
+    <h2>Why is the brain the reference?</h2>
     <p>
-      People lay in an fMRI scanner and looked at thousands of photos.
-      For each photo, every point of the visual cortex gives one number: how strongly that point responded.
-      Predicting that number from a layer is one probing task, and the cortex has about 38,000 such points.
+      In the Natural Scenes Dataset (NSD; Allen et al., 2022), each of eight subjects lay in a 7-Tesla fMRI scanner for about 40 hours and viewed about 10,000 natural images, three times each.
+      For every image, fMRI records one response amplitude at each voxel, a measurement location on the cortical surface. The visual cortex has 37,984 voxels.
+      Predicting the response of one voxel from the features of a layer is a linear probe, with the response of the voxel in place of the label.
     </p>
+
+    <details class="tech-box is-setup">
+      <summary><span class="box-kind">Setup</span>The Natural Scenes Dataset</summary>
+      <p>
+        <strong>Recordings.</strong>
+        NSD: 7-Tesla fMRI, eight subjects, 10,000 images from COCO per subject with three repetitions, about 40 hours of scanning per subject.
+        The response of a voxel to one image presentation is the single-trial amplitude (beta) estimated by GLMsingle.
+        The data are used on the FreeSurfer average surface (fsaverage), where the cortex has 327,684 vertices.
+        The 37,984 vertices of the visual cortex are the ones in the <code>nsdgeneral</code> ROI. This outline calls a vertex a voxel.
+      </p>
+      <p>
+        <strong>Use in each project.</strong>
+        Memory Encoding Model uses NSD as released for the Algonauts 2023 challenge, with all eight subjects and with voxels outside the visual cortex in addition.
+        Brain Decodes Deep Nets uses subjects 1 to 3: 27,750 public trials, split 8:1:1 into training, validation and test sets with all repetitions of an image in one set, and a session-wise z-score per voxel.
+        AlignedCut uses subject 1.
+      </p>
+    </details>
+
     <p>
-      We know what the 38,000 tasks mean, because neuroscience has mapped the visual brain.
-      A photo passes through the visual brain in stages.
-      V1 comes first and responds to edges. Mid-level regions such as V4 come next.
-      The last regions respond to whole things: FFA to faces, EBA to bodies.
+      The meaning of a voxel comes from the region of interest (ROI) the voxel lies in.
+      Neuroscience has described the selectivity of each ROI: V1 for oriented edges, V4 for mid-level features, EBA for bodies, FFA for faces, and OPA and PPA for scenes.
+      In V1 the violinist's face is a set of edges, as are the bow and the wall, and FFA is selective for the face.
+      A layer whose features predict FFA is therefore read as computing face features, with no labeled dataset of faces.
     </p>
+
+    <details class="tech-box is-setup">
+      <summary><span class="box-kind">Setup</span>The ROIs and their known selectivity</summary>
+      <div class="blog-table-wrap is-text">
+        <table class="table">
+          <thead><tr><th>ROI</th><th>Known selectivity</th></tr></thead>
+          <tbody>
+            <tr><td>V1, V2, V3</td><td>early visual: oriented edges, small receptive fields</td></tr>
+            <tr><td>V4</td><td>mid-level features</td></tr>
+            <tr><td>EBA, FBA</td><td>bodies</td></tr>
+            <tr><td>OFA, FFA</td><td>faces</td></tr>
+            <tr><td>OPA</td><td>navigation in scenes</td></tr>
+            <tr><td>PPA</td><td>scenes</td></tr>
+            <tr><td>OWFA, VWFA</td><td>words</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">ROIs of the visual cortex used in Part 1, with the selectivity established in the neuroscience literature.</p>
+    </details>
+
     <p>
-      Take the violinist's face. The face reaches V1 as edges, like the bow and everything else in the photo.
-      Only FFA, at the end of the chain, responds to a face.
-      The stages run from simple to whole, the way a model runs from layer 1 to layer 12.
+      The ROIs also have an order.
+      An image is processed from V1 through V2, V3 and V4 to the category-selective regions, and receptive fields grow along the hierarchy.
+      The order of a model's layers is compared against the order of the regions.
     </p>
   </div>
 
@@ -167,7 +316,7 @@
     </div>
     <figcaption>
       <strong>One photo, region by region.</strong>
-      Left: a photo of a man holding a fish, and what each brain region responds to in it. Each tile is the region's image features, reduced to three numbers by PCA and shown as red, green and blue.
+      Left: a photo of a man holding a fish, and the image features that the voxels of each region select: the top three principal components of the voxels' channel weights, applied to the features of every patch and shown as red, green and blue.
       Right: the visual cortex unfolded flat and colored by region. Low-level regions run down the middle, high-level regions sit at the sides.
       The region that turns dark on the map is the one framed on the left. The patterns get coarser from V1 to V4 to FFA.
     </figcaption>
@@ -202,42 +351,84 @@
   </script>
 
   <div class="blog-prose">
-    <p class="in-short"><strong>In short</strong>The brain is 38,000 tasks with known meaning, in a known order from edges to faces.</p>
+    <p class="in-short"><strong>In short</strong>The visual cortex is a reference with a known meaning, the selectivity of each region, and a known order, the hierarchy from V1 to the category-selective regions.</p>
   </div>
 </section>
 
 <!-- 3. The bridge -->
 <section id="bridge" class="blog-section">
   <div class="blog-prose">
-    <h2>How does a point of the brain pick its layer?</h2>
-    <p class="blog-answer">A predictor learns each point's response from the model's layers, and each point keeps the layer that predicts its response best.</p>
+    <h2>How does a voxel select its layer?</h2>
+    <p class="blog-answer">Inside one brain encoding model, each voxel learns where to look in the image and which layers to read.</p>
     <p>
-      The predictor is called a brain encoding model.
-      It takes a photo, passes the photo through the vision model, and predicts the response of every point of the cortex.
+      A brain encoding model predicts the fMRI response of every voxel, a measurement location on the cortex, to an image from the features of a vision model for the same image.
+      To explain the layers of the model by the brain, each voxel has to be linked to the layers whose features predict the voxel.
+      A separate probe for every voxel on every layer treats the voxels as unrelated tasks, each fitted on the noisy response of one voxel.
+      Our Memory Encoding Model learns the link inside one model, trained by the prediction loss alone.
+      For each voxel, a RetinaMapper outputs a location in the image, where the feature map is sampled, and a LayerSelector outputs softmax weights over the layers, the voxel's selection of layers.
+      Both are functions of the voxel's position on the cortex, so neighboring voxels make similar selections.
     </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>RetinaMapper and LayerSelector</summary>
+      <p>
+        The backbone is DINOv2 ViT-B, adapted with LoRA. Four evenly spaced layers \(j = 1, \dots, 4\) each give a feature map \(M^{j} = \mathrm{ConvBlock}^{j}(\mathrm{ViT}^{j}(X))\) of the image \(X\).
+        Voxel \(i\) has a 3D position \(p_i\), encoded by a sinusoidal position encoding \(\mathrm{PE}\).
+      </p>
+      \[ u_i = \tanh\!\big(\mathrm{MLP}_{u}(\mathrm{PE}(p_i))\big) \in [-1, 1]^{2}, \qquad \eta_i = \mathrm{softmax}\!\big(\mathrm{MLP}_{\eta}(\mathrm{PE}(p_i))\big) \in \mathbb{R}^{4} \]
+      \[ \tilde h_i = \sum_{j=1}^{4} \eta_i^{j}\,\big(\check h_i^{j} + h^{j}\big), \qquad \hat y_i = w_i^{\top}\tilde h_i + b_i \]
+      <p>
+        \(u_i\) is the RetinaMapper output, a location in the image; \(\check h_i^{j}\) is the feature map \(M^{j}\) sampled at \(u_i\) by bilinear interpolation; \(h^{j}\) is \(M^{j}\) pooled over the image; \(\eta_i\) is the LayerSelector output.
+        The linear weights \(w_i, b_i\) are separate for each voxel.
+        An entropy term on \(\eta_i\) regularizes the LayerSelector early in training.
+      </p>
+    </details>
+
     <p>
-      Each point could try all 12 layers and keep the best one.
-      We let training decide: every point holds one weight per layer, learned together with the prediction.
-      The weight settles on the layer that predicts that point best. That layer is the point's pick.
+      The two selections receive no supervision, and after training the selections agree with what neuroscience knows.
+      The image locations follow the retinotopic map of the visual cortex, and the layer weights run from shallow layers in the primary visual cortex to deep layers in higher regions.
+      The model won the Algonauts 2023 challenge on predicting NSD responses.
     </p>
-    <p>
-      The picks can be trusted because the prediction is good.
-      This encoding model grew out of our Memory Encoding Model, which already gave each point its own layer weights.
-      The Memory Encoding Model won the Algonauts 2023 challenge on predicting brain responses to photos: 66.8 as a single model and 70.8 as an ensemble, against 63.5 for second place.
-    </p>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>Algonauts 2023 and the ablation of the two selectors</summary>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Entry</th><th>Challenge score</th></tr></thead>
+          <tbody>
+            <tr><td>Memory Encoding Model, ensemble</td><td>70.85</td></tr>
+            <tr><td>Memory Encoding Model, single model</td><td>66.80</td></tr>
+            <tr><td>Second place</td><td>63.5</td></tr>
+            <tr><td>Fifth place</td><td>60.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Algonauts 2023 leaderboard. The challenge score is the squared correlation between predicted and measured responses on the held-out test images, normalized by the noise ceiling, as the median over voxels in percent (Gifford et al., 2023).</p>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Model</th><th>Primary visual</th><th>Visual</th></tr></thead>
+          <tbody>
+            <tr><td>Full model</td><td>0.300</td><td>0.344</td></tr>
+            <tr><td>without RetinaMapper</td><td>0.243</td><td>0.318</td></tr>
+            <tr><td>without LayerSelector</td><td>0.287</td><td>0.333</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Ablation: single-trial Pearson's \(r\) by region (&plusmn; 0.005 across seeds). Without the LayerSelector, the layers are averaged.</p>
+    </details>
   </div>
 
   <figure class="blog-figure is-medium">
     <img src="./static/images/probe_voxels.jpg" alt="Four plots of score against layer, one per brain point, with best layers 4, 8, 7 and 6. On the left, the flat brain map colored by best layer floats above the row of twelve layers, and lines connect places on the map to the layers they pick: the middle of the map to blue early layers, the sides to red late layers." loading="lazy">
     <figcaption>
       <strong>Probing with the brain.</strong>
-      Right: four points of the cortex (voxels) and the layer that predicts each one best.
-      Left: the cortex colored by those picks. Lines join places on the brain to the layers they pick.
+      Right: four voxels and the layer that predicts each voxel best.
+      Left: the cortex colored by the selected layer. Lines join locations on the cortex to the layers selected there.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
-    <p class="in-short"><strong>In short</strong>Predict every point of the brain from the model. Each point's best layer is its pick.</p>
+    <p class="in-short"><strong>In short</strong>Each voxel learns where to look in the image and which layers to read. The retinotopic map and the order of the layers emerge with no supervision, so the layer weights of a voxel can be read as the layers that predict the voxel.</p>
     <p class="story-link">Full story: <a href="https://huzeyann.github.io/mem/" target="_blank">Memory Encoding Model</a></p>
   </div>
 </section>
@@ -245,22 +436,95 @@
 <!-- 4. Layers -->
 <section id="layers" class="blog-section">
   <div class="blog-prose">
-    <h2>What does each layer do?</h2>
-    <p class="blog-answer">What the brain regions that pick that layer do. CLIP's layers follow the brain's own order, and the layers of DINOv2 and MAE do not.</p>
+    <h2>What does each layer compute?</h2>
     <p>
-      Color every point of the cortex by the layer it picks, and the brain's map becomes a map of the model.
-      The encoding model was never told where V1 or FFA is.
+      A ViT has 12 to 40 layers, and the architecture does not say which layer computes edges and which layer computes faces.
+      The visual cortex has regions with a known function: V1 responds to edges, EBA to bodies and FFA to faces.
+      Brain Decodes Deep Nets (CVPR 2024) explains each layer of a vision model by the cortical regions whose fMRI response the layer predicts.
+      The Memory Encoding Model of the section above was built on one backbone; Brain Decodes Deep Nets analyzes every layer of many backbones: ViTs trained in six ways, with CLIP in four sizes of model and data.
     </p>
+
+    <h3 class="sub-head">Method: each voxel selects the layers that predict the voxel's response</h3>
     <p>
-      CLIP is a model trained to match images with captions.
-      In CLIP's map, V1 picks the early layers, and the face and body regions pick the last ones.
-      So CLIP's early layers do V1's kind of work, and CLIP's last layers do the work of FFA and EBA.
-      On the violinist, CLIP finds edges first, all over the photo, and a face and a body at the end.
+      A frozen vision model computes the features of an image at every layer.
+      From these features, our brain encoding model, FactorTopy, predicts the fMRI response of each voxel of the visual cortex to the same image, on the Natural Scenes Dataset.
+      Each voxel has softmax weights over the layers, the voxel's <strong>layer selection</strong>, learned together with the prediction: the weights move to the layers whose features predict the voxel.
+      A voxel also selects a location in the image, a scale (the local patch token against the class token of the whole image) and channels, and neighboring voxels on the cortex are constrained to make similar selections.
+      The training uses no ROI labels.
     </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>FactorTopy: factorized, topologically smooth selection</summary>
+      <p>
+        A frozen ViT gives features \(V_l \in \mathbb{R}^{C \times (HW+1)}\) at layer \(l\): \(HW\) patch tokens and one class token.
+        A layer-specific linear map \(B_l\) projects the \(C\) channels of each layer to \(D = 128\) shared channels, so that features of different layers can be averaged.
+        For voxel \(i\):
+      </p>
+      \[ \bar\nu^{\,\mathrm{local}}_{i,l} = \mathrm{Interp}\big(\hat u_i;\; B_l(V_l)\big), \qquad \hat y_i = v_i^{\top} w_i + b_i \]
+      \[ v_i = \sum_{l=1}^{L} \hat\omega_{i,l}\Big( (1-\hat\alpha_i)\,\bar\nu^{\,\mathrm{local}}_{i,l} + \hat\alpha_i\,\bar\nu^{\,\mathrm{global}}_{l} \Big) \]
+      <p>
+        The space selector \(\hat u_i \in \mathbb{R}^{2}\) is a location in the image, where the patch tokens are interpolated.
+        The layer selector \(\hat\omega_i\) is a softmax over the \(L\) layers.
+        The scale selector \(\hat\alpha_i \in [0,1]\) weighs the class token \(\bar\nu^{\,\mathrm{global}}_{l}\) against the local token.
+        The three selectors are MLPs on the sinusoidal position encoding of the voxel's 3D coordinate, with tanh, softmax and sigmoid outputs, so nearby voxels receive similar selections (the topological constraint).
+        The channel selector \(w_i \in \mathbb{R}^{D}\) is the linear regression weight of the voxel.
+      </p>
+      <p>
+        <strong>Drawing the map.</strong>
+        A voxel is colored by \(\arg\max_l \hat\omega_{i,l}\), with brightness given by the confidence
+      </p>
+      \[ s_i = 1 - \frac{\sum_{l} \hat\omega_{i,l}\log\hat\omega_{i,l}}{\sum_{l} \frac{1}{L}\log\frac{1}{L}} , \]
+      <p>which is 1 for a one-hot selection and 0 for a uniform one.</p>
+      <p>
+        <strong>Loss.</strong>
+        Smooth L1 on the response, plus an entropy regularizer on \(\hat\omega\) with weight 0.1, decayed linearly to zero over the first 6,000 steps.
+      </p>
+    </details>
+
+    <details class="tech-box is-setup">
+      <summary><span class="box-kind">Setup</span>Data, models, training</summary>
+      <p>
+        <strong>Data.</strong> NSD subjects 1 to 3, 37,984 voxels of the visual cortex, 27,750 trials split 8:1:1.
+        The brain score is \(R^{2}\) per voxel on the test set, without noise-ceiling normalization and without averaging repeated trials.
+      </p>
+      <p>
+        <strong>Models.</strong> ViT backbones with six kinds of training: CLIP (four sizes of model and data), ImageNet-supervised, SAM, DINOv2, MAE and MoCo v3; and the UNet of Stable Diffusion, with selection over layers or over time steps.
+      </p>
+      <p>
+        <strong>Training.</strong> AdamW, batch size 8, learning rate 1e-3, weight decay 1e-2; 40,000 to 60,000 steps; the top ten validation checkpoints are averaged. One model takes 1 to 3 hours on one GPU, for 12 to 40 layers.
+      </p>
+    </details>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>Ablation of the selectors</summary>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Feature selection</th><th>Time</th><th>MACs</th><th>\(R^{2}\) all</th><th>V1v</th><th>V3v</th><th>EBA</th></tr></thead>
+          <tbody>
+            <tr><td>Class token only</td><td>&times;1</td><td>&times;1</td><td>0.100</td><td>0.085</td><td>0.075</td><td>0.173</td></tr>
+            <tr><td>Compressed patch tokens (Algonauts 2021)</td><td>&times;1</td><td>&times;1</td><td>0.122</td><td>0.176</td><td>0.163</td><td>0.165</td></tr>
+            <tr><td>Per-layer pooling field (GNet)</td><td>&times;94</td><td>&times;17</td><td>0.124</td><td>0.174</td><td>0.146</td><td>0.174</td></tr>
+            <tr><td><strong>FactorTopy</strong></td><td>&times;3</td><td>&times;1.2</td><td>0.132</td><td>0.205</td><td>0.179</td><td>0.175</td></tr>
+            <tr><td>&nbsp;&nbsp;without topological constraint</td><td>&times;3</td><td>&times;1.4</td><td>0.130</td><td>0.197</td><td>0.176</td><td>0.174</td></tr>
+            <tr><td>&nbsp;&nbsp;without layer selector</td><td>&times;3</td><td>&times;1.2</td><td>0.125</td><td>0.181</td><td>0.162</td><td>0.174</td></tr>
+            <tr><td>&nbsp;&nbsp;without space selector</td><td>&times;3</td><td>&times;1.2</td><td>0.117</td><td>0.094</td><td>0.089</td><td>0.175</td></tr>
+            <tr><td>&nbsp;&nbsp;without scale selector</td><td>&times;3</td><td>&times;1.2</td><td>0.131</td><td>0.201</td><td>0.177</td><td>0.175</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Feature selection methods with the same CLIP backbone (Table 16 of the paper; &plusmn; 0.001, three runs). Time is wall-clock, MACs is multiply-accumulate operations, both relative to the first row. The selection without the scale selector is the one used by Memory Encoding Model.</p>
+    </details>
+
     <p>
-      The same 12 layers trained another way give another map.
-      DINOv2 and MAE both learn partly by filling in hidden patches of an image, and their layers do not follow the brain's order.
-      A small part around V1 still picks early layers. Nearly every other region picks the same few late layers, the face and body regions included.
+      A layer is then read through the regions that select the layer: a layer selected by the voxels of V1 is read as computing edge-like features, and a layer selected by the voxels of FFA as computing face features.
+      Coloring each voxel by the layer with the largest weight draws the model as a map on the cortex, to be compared with the map of the regions.
+    </p>
+
+    <h3 class="sub-head">Finding 1: CLIP's layers follow the cortical hierarchy</h3>
+    <p>
+      In CLIP's map, the voxels of V1 select the early layers, and the voxels of EBA and FFA select the last layers.
+      CLIP's layers run in the order of the cortical hierarchy, from the primary visual cortex to the category-selective regions.
+      For the photo of a violinist, CLIP's early layers compute edge-like features over the whole photo, and CLIP's last layers compute features selective for the face and the body.
     </p>
   </div>
 
@@ -290,7 +554,7 @@
       </div>
       <div class="story-panel is-bridge">
         <div class="story-tag">The bridge</div>
-        <div class="story-title">Each point of the brain picks its layer</div>
+        <div class="story-title">Each voxel selects its layer</div>
         <div class="story-art">
           <img src="./static/images/clip_layers.jpg" alt="The same flat map of the cortex, now colored by layer for CLIP. V1, V2 and V3 in the middle are blue. EBA, FFA and the other regions at the sides are orange to dark red." loading="lazy">
         </div>
@@ -304,14 +568,92 @@
       </div>
     </div>
     <figcaption>
-      <strong>The brain explains the model.</strong>
+      <strong>Layer selectors on the flattened cortex.</strong>
       Compare the brain's map with CLIP's: where the brain's map shows V1, CLIP's map is blue, and where the brain's map shows EBA and FFA, CLIP's map is red.
       Last row: DINOv2, MAE and MoCo v3. DINOv2 and MAE do not run from blue at V1 to red at EBA and FFA: almost the whole map is one orange.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
-    <p class="in-short"><strong>In short</strong>A layer does what the regions that pick it do. CLIP's layers follow the brain's order, and DINOv2's and MAE's do not.</p>
+    <h3 class="sub-head">Finding 2: the training objective, not the architecture, sets the division of work among the layers</h3>
+    <p>
+      The same ViT architecture trained with another objective gives another map.
+      CLIP is trained to match images with captions, and DINOv2 and MAE by self-supervision on images alone.
+      In the maps of DINOv2 and MAE, in the last row of the figure, no voxel selects the last layer, and outside V1 nearly every region selects the same few late layers, EBA and FFA included.
+      The layers of DINOv2 and MAE do not follow the cortical hierarchy.
+    </p>
+    <p>
+      A hierarchy slope summarizes each map: the slope of a linear fit of the layer selected by a voxel against the level of the voxel's ROI, from V1 to EBA.
+      CLIP's slope rises with model and data size, from 0.11 for ViT-B/32 trained on 1.4 million image-text pairs to 0.53 for ViT-L/14 trained on 1 billion.
+      The slopes of DINOv2, SAM, MoCo v3 and the ImageNet-supervised ViT fall as the models grow.
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Hierarchy slope</summary>
+      <p>
+        The layer selector gives voxel \(i\) softmax weights \(\hat\omega_{i,l}\) over the \(L\) layers.
+        The selection is reduced to a scalar \(\hat\iota_i = \sum_{l} \frac{l-1}{L-1}\,\hat\omega_{i,l} \in [0,1]\), the selected depth on a scale from 0 (first layer) to 1 (last layer).
+        Voxels in V1, V2 and V3, OPA and EBA get the ideal values \(\iota_i \in \{0, 0.33, 0.66, 1\}\).
+        A linear fit \(\hat\iota_i = \beta\,\iota_i + \epsilon\) gives the slope \(\beta\); the two ends of the fitted line are \(b_0 = \epsilon\), the fitted layer depth at V1, and \(b_1 = \beta + \epsilon\), the fitted layer depth at EBA.
+        A value of \(b_0\) above 0 means that no region selects the earliest layers, and a value of \(b_1\) below 1 means that no region selects the last layers.
+      </p>
+    </details>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>Brain score and hierarchy slope by model and size</summary>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Model</th><th>Size</th><th>Training data</th><th>\(R^{2}\) &uarr;</th><th>slope &uarr;</th><th>\(b_0\) (V1) &darr;</th><th>\(b_1\) (EBA) &uarr;</th></tr></thead>
+          <tbody>
+            <tr><td>CLIP</td><td>L/14</td><td>1B pairs</td><td>0.132</td><td>0.53</td><td>0.35</td><td>0.88</td></tr>
+            <tr><td>CLIP</td><td>B/16</td><td>140M pairs</td><td>0.131</td><td>0.50</td><td>0.38</td><td>0.88</td></tr>
+            <tr><td>CLIP</td><td>B/32</td><td>14M pairs</td><td>0.117</td><td>0.32</td><td>0.49</td><td>0.82</td></tr>
+            <tr><td>CLIP</td><td>B/32</td><td>1.4M pairs</td><td>0.083</td><td>0.11</td><td>0.60</td><td>0.71</td></tr>
+            <tr><td>ImageNet-supervised</td><td>L</td><td>ImageNet-1K</td><td>0.117</td><td>0.27</td><td>0.41</td><td>0.68</td></tr>
+            <tr><td>ImageNet-supervised</td><td>B</td><td>ImageNet-1K</td><td>0.121</td><td>0.39</td><td>0.45</td><td>0.83</td></tr>
+            <tr><td>SAM</td><td>H</td><td>SA-1B</td><td>0.120</td><td>0.08</td><td>0.58</td><td>0.66</td></tr>
+            <tr><td>SAM</td><td>L</td><td>SA-1B</td><td>0.117</td><td>0.10</td><td>0.63</td><td>0.73</td></tr>
+            <tr><td>SAM</td><td>B</td><td>SA-1B</td><td>0.111</td><td>0.15</td><td>0.67</td><td>0.82</td></tr>
+            <tr><td>DINOv2</td><td>G</td><td>LVD-142M</td><td>0.123</td><td>0.16</td><td>0.76</td><td>0.92</td></tr>
+            <tr><td>DINOv2</td><td>L</td><td>LVD-142M</td><td>0.125</td><td>0.25</td><td>0.66</td><td>0.92</td></tr>
+            <tr><td>DINOv2</td><td>B</td><td>LVD-142M</td><td>0.128</td><td>0.41</td><td>0.50</td><td>0.91</td></tr>
+            <tr><td>MAE</td><td>H</td><td>ImageNet-1K</td><td>0.132</td><td>0.20</td><td>0.46</td><td>0.66</td></tr>
+            <tr><td>MAE</td><td>L</td><td>ImageNet-1K</td><td>0.129</td><td>0.37</td><td>0.47</td><td>0.84</td></tr>
+            <tr><td>MAE</td><td>B</td><td>ImageNet-1K</td><td>0.128</td><td>0.32</td><td>0.55</td><td>0.87</td></tr>
+            <tr><td>MoCo v3</td><td>L</td><td>ImageNet-1K</td><td>0.124</td><td>0.30</td><td>0.40</td><td>0.70</td></tr>
+            <tr><td>MoCo v3</td><td>B</td><td>ImageNet-1K</td><td>0.127</td><td>0.33</td><td>0.52</td><td>0.85</td></tr>
+            <tr><td>MoCo v3</td><td>S</td><td>ImageNet-1K</td><td>0.126</td><td>0.40</td><td>0.51</td><td>0.91</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Brain score \(R^{2}\) and hierarchy slope for each model (Table 2 of the paper). The layer selected by a voxel is fitted against the level of the voxel's ROI, from V1 to EBA. \(b_0\) is the fitted layer depth at V1 and \(b_1\) the fitted layer depth at EBA, from 0 (first layer) to 1 (last layer); the slope is \(b_1 - b_0\). A larger slope is a closer match to the cortical hierarchy.</p>
+    </details>
+
+    <h3 class="sub-head">Finding 3: a model with a brain-aligned hierarchy forgets less under fine-tuning</h3>
+    <p>
+      A hierarchy consistent with the brain is a useful property.
+      After fine-tuning on a small dataset from another domain, CLIP keeps the layer-to-cortex map and loses less score on a task the model was not fine-tuned on, the prediction of brain responses.
+      SAM and DINOv2 lose the hierarchy.
+    </p>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>Fine-tuning: datasets, schedule, accuracy</summary>
+      <p>
+        <strong>Setup.</strong> ISIC (skin lesion classification) and EuroSAT (land-use classification), 50 training images per class; all layers are updated with AdamW, learning rate 3e-5, weight decay 0.01, batch size 4, 3,000 steps.
+      </p>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Dataset</th><th>CLIP</th><th>MAE</th><th>SAM</th><th>DINOv2</th></tr></thead>
+          <tbody>
+            <tr><td>ISIC (&plusmn; 0.008)</td><td>0.640</td><td>0.589</td><td>0.627</td><td>0.622</td></tr>
+            <tr><td>EuroSAT (&plusmn; 0.004)</td><td>0.954</td><td>0.936</td><td>0.885</td><td>0.946</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Accuracy after fine-tuning. In the layer-to-cortex maps after fine-tuning, CLIP and MAE keep their hierarchy and lose less brain score, the score on a task the models were not fine-tuned on; SAM and DINOv2 lose their hierarchy (Figure 7 and Table 3 of the paper).</p>
+    </details>
+
+    <p class="in-short"><strong>In short</strong>A layer is explained by the regions that select the layer. The training objective, not the architecture, sets the division of work among the layers: CLIP's layers follow the cortical hierarchy, more closely as CLIP scales, and a brain-aligned hierarchy forgets less under fine-tuning.</p>
     <p class="story-link">Full story: <a href="https://huzeyann.github.io/BrainDecodesDeepNets/" target="_blank">Brain Decodes Deep Nets</a></p>
   </div>
 </section>
@@ -319,23 +661,172 @@
 <!-- 5. Channels -->
 <section id="channels" class="blog-section">
   <div class="blog-prose">
-    <h2>A layer is still coarse. What is inside it?</h2>
-    <p class="blog-answer">Hundreds of channels that mean nothing on their own. Translated into the brain's space, each one gets a meaning.</p>
+    <h2>One label per layer is coarse. What do the channels of a layer encode?</h2>
     <p>
-      A layer describes each small patch of a photo with hundreds of numbers, called channels.
-      Every layer of every model has its own channels: channel 100 of CLIP has nothing to do with channel 100 of DINOv2, and neither has a name.
+      A layer of a ViT-B has 768 channels, and the analysis of layers in the section above gives the whole layer one label, the cortical regions that select the layer.
+      Existing work on channels analyzes one channel at a time: Rosetta neurons (Dravid et al., 2023) matches single channels one to one across models, and a concept that a model spreads over several channels has no single channel to match.
+      AlignedCut analyzes all the channels together, by spectral clustering on the whole feature vector of each patch: patches with similar features fall into one cluster, drawn as one color.
     </p>
+
+    <details class="tech-box is-related">
+      <summary><span class="box-kind">Related work</span>Units, circuits and dictionaries</summary>
+      <p>
+        Network dissection (Bau et al., 2017) and Rosetta neurons (Dravid et al., 2023) interpret single units, and circuit analysis (Olah et al., 2020) interprets the connections between units.
+        These methods take the channels of one model as given. AlignedCut compares across models by aligning the channels to a shared space.
+      </p>
+      <p>
+        A sparse autoencoder learns a dictionary of features for one layer, and a dictionary feature has no descriptor until its top activations are inspected.
+        A channel of the AlignedCut space comes with a descriptor: the cortical regions the channel predicts, each with a function known from neuroscience.
+      </p>
+      <p>
+        Brain encoding models are used in computational neuroscience to explain the brain with deep networks (Kriegeskorte and Douglas, 2018), and to compare how well different models predict it (Schrimpf et al., 2020).
+        Part 1 goes in the opposite direction and uses the brain to explain the network.
+      </p>
+    </details>
+
     <p>
-      Models can be translated into each other without the brain.
-      Map every layer into one shared space where the layers agree, and the layers can be compared.
-      But the shared channels still mean nothing.
+      Clustered layer by layer, the 36 layers of CLIP, DINOv2 and MAE give 36 colorings that cannot be compared: a blue cluster at CLIP layer 5 and a blue cluster at DINOv2 layer 6 are unrelated.
+      AlignedCut first maps the channels of the 36 layers into one shared channel space, trained to predict fMRI responses, so each shared channel is described by the cortical regions the channel predicts.
+      Clustered together in the shared space, the 36 layers share one coloring, and one color is one cluster in every layer of every model.
     </p>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="blog-stack">
+      <div class="blog-stack-item">
+        <div class="panel-label">Each layer clustered separately</div>
+        <div class="blog-scroll">
+          <img src="./static/images/ac_before_align.png" alt="A photo of a dog beside a blue ball, and a grid of 3 models by 12 layers. Each cell shows the patches of the photo in strong colors. The dog and the ball are visible in most cells, and the colors change from cell to cell." loading="lazy">
+        </div>
+      </div>
+      <div class="blog-stack-item">
+        <div class="panel-label is-ours">All layers clustered together, after alignment (AlignedCut)</div>
+        <div class="blog-scroll">
+          <img src="./static/images/ac_after_align_dog.png" alt="The same grid after alignment. Each early layer is nearly one flat color. From CLIP layer 5 and DINO layer 5 on, the dog and the ball share a light blue." loading="lazy">
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>One image, three models, twelve layers each.</strong>
+      Top: each of the 36 layers is clustered separately, so each cell has a separate color code.
+      Bottom: the 36 layers are clustered together after alignment, so one color is one cluster in every cell.
+      At CLIP layer 5 and DINOv2 layer 6, the dog and the ball share one light blue, apart from the grass.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">Where the colors come from</h3>
     <p>
-      AlignedCut translates into the brain's space instead.
-      Every layer of every model gets its own translation, and one readout from the shared space has to predict the brain's response.
-      Each shared channel is then tied to the brain regions it drives, and neuroscience already knows what those regions do:
-      V1 edges, FFA faces, PPA places.
-      A channel that drives FFA is about faces, whichever model it came from.
+      Each patch at each layer is a node of an affinity graph, and the edge between two nodes is weighted by the similarity of the two feature vectors.
+      Normalized Cut (Shi and Malik, 2000) computes the leading eigenvectors of the normalized affinity matrix.
+      The eigenvectors are soft cluster memberships: nodes of one cluster receive similar eigenvector values.
+      For display, t-SNE reduces the top 20 eigenvector values of each node to three values, shown as red, green and blue.
+      Two patches with similar colors have similar features.
+      The clustering uses no labels, so a color marks a cluster and carries no name.
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Spectral clustering</summary>
+      <p>
+        For the feature vectors \(v_1, \dots, v_M\) of \(M\) nodes, the affinity is \(A_{jk} = \exp\big(\cos(v_j, v_k) - 1\big)\), the degree matrix is \(D_{jj} = \sum_k A_{jk}\), and the embedding \(X \in \mathbb{R}^{M \times C}\) is the top \(C\) eigenvectors of the normalized affinity:
+      </p>
+      \[ \big(D^{-1/2} A\, D^{-1/2}\big)\, X = X \Lambda . \]
+      <p>
+        AlignedCut computes the affinity from the features after alignment.
+      </p>
+    </details>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="blog-figure-row is-color-row">
+      <video class="autoplay-video" src="./static/videos/ac_tsne3d.mp4" poster="./static/images/ac_tsne3d.jpg" autoplay loop muted playsinline preload="metadata" aria-label="A rotating 3D scatter plot of patches. Each dot is colored by the position of the dot in the cube."></video>
+      <img class="is-plain" src="./static/images/ac_grouping.png" alt="Two photos and their colorings. In a show-jumping photo the rider is red, the horse purple and the background blue. In a street photo three parked cars are orange, the sky light green and the road blue-green." loading="lazy">
+    </div>
+    <figcaption>
+      <strong>From eigenvectors to color.</strong>
+      Left: each dot is a patch, placed by the 3D t-SNE of the patch's eigenvector values. The position of the dot in the cube is the color of the patch.
+      Right: two images colored by this code. The rider (red) and the horse (purple) receive nearby colors, far from the blue of the background. The three cars share one orange.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">Why the layers are aligned first</h3>
+    <p>
+      The affinity compares two feature vectors channel by channel.
+      Inside one layer the two vectors have the same channels.
+      Across layers and models the channels differ: channel 100 of CLIP layer 5 and channel 100 of DINOv2 layer 6 are unrelated.
+      On the same images, the features of two models are nearly orthogonal, even where the two models encode the same content.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="blog-figure-row">
+      <img class="is-plain" src="./static/images/ac_cossim_before.jpg" alt="A 36 by 36 matrix of cosine similarity between the layers of CLIP, DINO and MAE before alignment. Three red blocks sit on the diagonal, one per model. The blocks between models are gray, near zero." loading="lazy">
+      <img class="is-plain" src="./static/images/ac_cossim_after.jpg" alt="The same 36 by 36 matrix after alignment. The blocks between models are light red instead of gray." loading="lazy">
+    </div>
+    <figcaption>
+      <strong>Cosine similarity of features on the same images, for every pair of the 36 layers.</strong>
+      Left, before alignment: the similarity is high inside one model and near zero between models.
+      Right, after alignment: layers of different models are no longer orthogonal.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      AlignedCut learns one linear map per layer, for the 36 layers, into one shared channel space.
+      The 36 maps are trained together with a single linear readout that predicts the fMRI response from the aligned features.
+      The readout is the same for every layer, so a direction in the shared space has the same meaning whichever layer the feature comes from.
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>How the linear maps are learned: brain prediction and eigen-constraint</summary>
+      <p>
+        <strong>What is trained.</strong>
+        Layer \(i\) of a model gives features \(V_i \in \mathbb{R}^{P \times D_i}\) for the \(P = HW + 1\) tokens of an image (the output of the attention block, without the residual stream).
+        A linear map \(W_i \in \mathbb{R}^{D_i \times D'}\) per layer gives aligned features \(V'_i = V_i W_i\) in the shared space of \(D'\) channels.
+        The three models stay frozen.
+        The \(n = 36\) maps and one readout \(\beta \in \mathbb{R}^{D' \times N}\) are trained together to predict the fMRI response \(Y \in \mathbb{R}^{N}\) of the \(N\) voxels to the image, with residual \(\epsilon\):
+      </p>
+      \[ Y = \operatorname{avgpool}_{p \in P}\Big( \frac{1}{n}\sum_{i=1}^{n} V_i W_i \Big)\,\beta + \epsilon . \]
+      <p>
+        The aligned features of the \(n\) layers are averaged before the readout, so the one readout \(\beta\) applies to every layer.
+        The loss of the prediction, \(\mathcal{L}_{\mathrm{brain}}\), is the L1 loss between the predicted response and the measured response \(Y\).
+        The activation of layer \(i\) in the brain's space is \(B_i = V_i W_i\,\beta \in \mathbb{R}^{P \times N}\): one value per patch and voxel.
+      </p>
+      <p>
+        <strong>Eigen-constraint.</strong>
+        Alignment by brain prediction alone lowers the quality of the clusters.
+        A regularizer keeps the eigenvectors of the affinity graph the same before and after alignment.
+        For a mini-batch of 100 nodes with feature vectors \(v_j\), the affinity is \(A_{jk} = \exp\big(\cos(v_j, v_k) - 1\big)\), the degree matrix is \(D_{jj} = \sum_k A_{jk}\), and \(X\) holds the top 6 eigenvectors of \(D^{-1/2} A\, D^{-1/2}\).
+        \(X_b\) is computed from the features before alignment and \(X_a\) from the aligned features:
+      </p>
+      \[ \mathcal{L}_{\mathrm{eigen}} = \big\lVert X_b X_b^{\top} - X_a X_a^{\top} \big\rVert , \qquad
+         \mathcal{L} = \mathcal{L}_{\mathrm{brain}} + \mathcal{L}_{\mathrm{eigen}} + 0.01\,\mathcal{L}_{\mathrm{zero}} + 0.01\,\mathcal{L}_{\mathrm{cov}} . \]
+      <p>
+        \(\mathcal{L}_{\mathrm{zero}}\) and \(\mathcal{L}_{\mathrm{cov}}\) keep the aligned channels zero-mean and decorrelated.
+        The Gram matrix \(X X^{\top}\) is invariant to a rotation of the eigenvectors. <strong>The same comparison of Gram matrices of eigenvectors returns in Part 2, in the flag loss of Vibe Space and in the loss of M-space.</strong>
+      </p>
+    </details>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>Brain score with and without the eigen-constraint</summary>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Weight of \(\mathcal{L}_{\mathrm{eigen}}\)</th><th>V1</th><th>V4</th><th>EBA</th><th>all</th></tr></thead>
+          <tbody>
+            <tr><td>1.0</td><td>0.170</td><td>0.181</td><td>0.295</td><td>0.196</td></tr>
+            <tr><td>0.1</td><td>0.167</td><td>0.179</td><td>0.294</td><td>0.193</td></tr>
+            <tr><td>0</td><td>0.155</td><td>0.166</td><td>0.296</td><td>0.188</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Brain score \(R^{2}\) by ROI with and without the eigen-constraint (&plusmn; 0.001).</p>
+    </details>
+
+    <p>
+      Layers can also be aligned to each other with no brain data, and a shared channel of such an alignment has no descriptor.
+      Aligned through the brain, each shared channel has a weight on every voxel, so the channel is described by the ROIs the channel predicts.
+      A channel that predicts FFA encodes faces, whichever model and layer the activation comes from.
     </p>
   </div>
 
@@ -347,7 +838,7 @@
           <div class="align-models">
             <span>CLIP · layer 5</span><span>DINOv2 · layer 6</span><span>MAE · layer 8</span>
           </div>
-          <div class="align-arrow" aria-hidden="true"><b>&rarr;</b><small>translated into each other</small></div>
+          <div class="align-arrow" aria-hidden="true"><b>&rarr;</b><small>aligned to each other</small></div>
           <div class="align-space">
             <div class="align-space-title">Shared channels</div>
             <div class="channel-row">
@@ -355,7 +846,7 @@
             </div>
           </div>
           <div class="align-end">
-            <p>The models can be compared, but no channel means anything.</p>
+            <p>The layers can be compared, but a shared channel has no descriptor.</p>
           </div>
         </div>
       </div>
@@ -365,7 +856,7 @@
           <div class="align-models">
             <span>CLIP · layer 5</span><span>DINOv2 · layer 6</span><span>MAE · layer 8</span>
           </div>
-          <div class="align-arrow" aria-hidden="true"><b>&rarr;</b><small>one translation per layer</small></div>
+          <div class="align-arrow" aria-hidden="true"><b>&rarr;</b><small>one linear map per layer</small></div>
           <div class="align-space">
             <div class="align-space-title">Shared channels</div>
             <div class="channel-row">
@@ -382,27 +873,67 @@
     </div>
     <figcaption>
       <strong>What the brain adds.</strong>
-      Top: layers translated into each other line up, but their shared channels have no names.
-      Bottom: one readout predicts the brain from every layer, so each shared channel is tied to the regions it drives.
+      Top: layers aligned to each other share channels, but the channels have no descriptor.
+      Bottom: one readout predicts the fMRI response from every layer, so each shared channel is tied to the ROIs it predicts.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
+    <h3 class="sub-head">One graph for all images, models and layers</h3>
     <p>
-      To see what a layer holds in the brain's space, we group the patches of the photos by the layer's channels, without telling the method what to look for.
-      Every patch is a point, linked to the patches whose channels are similar, and a classic method, Normalized Cut, finds the groups in the graph.
-      Patches from a thousand photos, every layer and all three models go into one graph.
-      A group that keeps coming back across photos, layers and models is a concept the models hold.
+      After alignment, a patch at CLIP layer 5 and a patch at DINOv2 layer 6 are compared like two patches of one layer.
+      All patches go into one affinity graph:
     </p>
+    <p class="eq-line">1,000 images &times; 196 patches &times; 3 models &times; 12 layers = 7,056,000 nodes.</p>
     <p>
-      We show the groups as colors.
-      Normalized Cut gives every patch a few numbers, the eigenvectors, and patches in one group get similar numbers.
-      t-SNE compresses the eigenvectors to three numbers per patch, which we use as red, green and blue.
-      So patches in one group get the same color, the more alike two patches are the closer their colors, and a color means the same thing in every photo, layer and model.
+      Normalized Cut is solved once on the 7 million nodes, by a Nyström-like approximation: the eigenvectors are solved on 50,000 sub-sampled nodes and propagated to all the other nodes.
+      Images, models and layers are mixed in the one solution, so every node receives values of the same eigenvectors, and one color is one cluster in every image, at every layer of every model.
     </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Nyström-like approximation</summary>
+      <p>
+        The eigenvectors \(X'\) are solved on \(m \ll M\) sub-sampled nodes.
+        Each of the \(M\) nodes takes the affinity-weighted average over its \(K\) nearest sub-sampled nodes \(\mathcal{K}_j\), with \(A_{kj}\) the affinity between node \(j\) and sub-sampled node \(k\):
+      </p>
+      \[ \tilde X_j = \frac{\sum_{k \in \mathcal{K}_j} A_{kj}\, X'_k}{\sum_{k \in \mathcal{K}_j} A_{kj}} . \]
+      <p>
+        The cost is \(O(m^{3} + mM)\), against \(O(m^{3} + m^{2}M)\) for the original Nyström method with orthogonalization (Fowlkes et al., 2004).
+        AlignedCut uses \(m = 5 \times 10^{4}\) and \(K = 100\).
+      </p>
+    </details>
+
+    <details class="tech-box is-setup">
+      <summary><span class="box-kind">Setup</span>Models, data, graph size</summary>
+      <p>
+        <strong>Models and data.</strong> CLIP ViT-B (OpenAI), DINOv2 ViT-B with registers and MAE ViT-B, all 12 layers of each. Brain data: NSD subject 1.
+      </p>
+      <p>
+        <strong>Graph.</strong> 1,000 ImageNet images, 196 patch tokens and the class token per image and layer, 36 layers: \(M \approx 7 \times 10^{6}\) nodes over images, models and layers in one graph.
+        Nyström-like approximation with \(m = 5 \times 10^{4}\) sub-sampled nodes and \(K = 100\); top 20 eigenvectors.
+        The 3D t-SNE for the colors uses the same approximation with \(K = 1\).
+        On one RTX 4090, training the alignment takes 3 hours and the eigenvectors 10 minutes.
+      </p>
+    </details>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="blog-scroll">
+      <img src="./static/images/ac_after_align_three.png" alt="Three photos, a dog with a ball, two parrots and a black swan, each shown as a grid of 3 models by 12 layers with one shared coloring. Each early layer has one flat color, identical across the three photos. In later layers the animals stand out from the background." loading="lazy">
+    </div>
+    <figcaption>
+      <strong>One coloring for all images, models and layers.</strong>
+      In the first layers of CLIP and DINOv2, a layer has the same color for every image.
+      From layer 4 on, the colors follow the content of the image.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">Finding 1: all three models separate figure from ground</h3>
     <p>
-      The first concept to appear is figure and ground.
-      In the middle layers of CLIP, DINOv2 and MAE (layers 5, 6 and 8), patches on objects fall into one group, whatever the object is, and the patches around the objects into another.
+      At CLIP layer 5, DINOv2 layer 6 and MAE layer 8, patches on objects fall into one cluster whatever the object category, and background patches fall into other clusters.
+      CLIP and DINOv2 give the foreground cluster the same color, a light blue.
+      MAE separates the objects too, at another place in the shared space.
     </p>
   </div>
 
@@ -426,8 +957,8 @@
       <img src="./static/images/cut_turtle_mae.png" alt="The same grid from MAE layer 8. The turtle is solid blue and the background pink and olive." loading="lazy">
     </div>
     <figcaption>
-      <strong>Figure and ground, grouped by three models.</strong>
-      Each row is one photo and its patches, colored by group.
+      <strong>Figure-ground in three models.</strong>
+      Each row is one photo and its patches, colored by cluster.
       The color is the top eigenvectors of Normalized Cut, compressed to three numbers by t-SNE and shown as red, green and blue.
       The goose, the person with the dog and the turtle come out in one color: light blue in CLIP and DINOv2, a darker blue in MAE.
     </figcaption>
@@ -435,11 +966,9 @@
 
   <div class="blog-prose">
     <p>
-      The brain says what the two groups are.
-      In our photo, one group would be the person and the violin, and the other the wall and the piano.
-      Foreground patches activate the early regions and the face region and quiet the regions for places, and background patches do the reverse.
-      The three models were trained in different ways, and the brain reads the same split in all three.
-      In CLIP, the foreground splits into kinds of objects a few layers later.
+      The voxel weights of the shared channels say what the two clusters encode.
+      Foreground patches activate V1 to V4 and FFA and suppress the scene regions OPA and PPA, and background patches do the reverse, in all three models.
+      In our photo, the foreground is the player and the violin, and the background is the wall and the piano.
     </p>
   </div>
 
@@ -483,88 +1012,489 @@
       <span>&minus;10</span><span class="fgbg-key-bar" aria-hidden="true"></span><span>+10</span>
     </div>
     <figcaption>
-      <strong>Figure and ground in three models, read on the brain.</strong>
-      Photos: the two groups on our photo.
-      Maps: the average brain response to foreground patches and to background patches, over many labeled photos.
+      <strong>Figure-ground in three models, in the brain's space.</strong>
+      Photos: the two clusters on our photo.
+      Maps: the mean channel activation of foreground patches and of background patches, mapped to the voxels, over the labeled images of ImageNet-Segmentation.
       Across a row, the three models give maps that look alike.
       Red is activation and blue is suppression. The early regions run down the middle of each map, and the place regions OPA and PPA sit at the top and bottom of the outer sides.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
-    <p class="in-short"><strong>In short</strong>Translated into the brain's space, every channel means something neuroscience already explains. Grouping finds the concepts a layer holds, and the brain says what the concepts are. Models trained in different ways hold the same concepts.</p>
-    <p class="story-link">Full story: <a href="https://huzeyann.github.io/AlignedCut/" target="_blank">AlignedCut</a></p>
-  </div>
-</section>
-
-
-<div class="part-label"><span>Part 2 · The model's own features</span></div>
-
-<!-- 6. Own features -->
-<section id="features" class="blog-section">
-  <div class="blog-prose">
-    <h2>Brain recordings are few. What can a model's features tell us on their own?</h2>
-    <p class="blog-answer">Which pieces belong together, from coarse to fine. One graph cut groups the pieces of any input, for any model.</p>
+    <h3 class="sub-head">Finding 2: object categories appear later</h3>
     <p>
-      Reading a model on the brain takes recordings of people looking at the same input, and good recordings are few and hard to collect.
-      But in the last section, the brain said what the two groups were.
-      The step that found the groups uses nothing but features: link the similar patches, then cut the graph.
-    </p>
-    <p>
-      The grouping step runs on the raw features of any model, and on any input.
-      Link each piece of the input to the pieces with similar features: a face to other faces, a wall to other walls.
-      Normalized Cut gives every piece a short list of numbers, the eigenvectors, and pieces that belong together get nearby numbers.
-      The first numbers separate the big groups, and the next numbers split the big groups into smaller ones.
-    </p>
-    <p>
-      To look at the numbers, we compress each piece's numbers to three with t-SNE and use the three as red, green and blue.
-      Pieces with nearby numbers get nearly the same color, so pieces of one color form a <strong>group</strong>.
+      At CLIP layer 9, the foreground cluster has split by category: birds, reptiles and dogs each form one cluster, shared across images.
+      Each of the three clusters has a different activation map on the cortex.
     </p>
   </div>
 
-  <figure class="blog-figure">
-    <div class="group-trio">
-      <div>
-        <div class="group-plate"><img src="./static/images/group_photos.gif" alt="Animation: six photos of a guitar player taken from different sides. Patches are grouped into nested regions, each shown in one color: the player, his guitar and the floor are found in every photo." loading="lazy"></div>
-        <p class="group-label">Photos</p>
-      </div>
-      <div>
-        <div class="group-plate"><video src="./static/videos/group_video.mp4" autoplay loop muted playsinline preload="metadata" aria-label="Video frames and their grouping into regions, colored consistently over time."></video></div>
-        <p class="group-label">Video</p>
-      </div>
-      <div>
-        <div class="group-plate"><img src="./static/images/group_text.webp" alt="A code snippet whose pieces are colored by group. Similar pieces such as numbers or the word image share a color." loading="lazy"></div>
-        <p class="group-label">Text</p>
-      </div>
-    </div>
+  <figure class="blog-figure is-plot">
+    <img class="is-plain" src="./static/images/ac_concepts_l9_maps.jpg" alt="Three rows, one per cluster. Left: a flat map of the visual cortex per cluster, colored from blue for negative activation to red for positive activation. Right: five example images per cluster, birds, reptiles and dogs, and under each image its patches, with the patches of the animal in one color." loading="lazy">
     <figcaption>
-      <strong>Groups read off the model's own features.</strong>
-      Video and Text: each piece is colored by its eigenvectors, compressed to three numbers by t-SNE and shown as red, green and blue, so one color is one group.
-      Photos: six views of a guitar player in one graph. The group under the pointer lights up in all six.
+      <strong>Three category clusters at CLIP layer 9.</strong>
+      Each row is one cluster: birds, reptiles, dogs.
+      Left: the mean feature of the cluster, mapped to the cortex.
+      Right: five example images, and under each image the color of each of its patches. The patches of the animal have one color in all five images.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
     <p>
-      Everything goes into one graph, so a color means the same thing everywhere: in the figure, the player has one color in every photo.
-      So the graph is large: a million pieces have a trillion pairs, too many to store.
-      Our open-source library <a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut-pytorch</a> solves the cut on about ten thousand well-spread pieces and passes the result on to the rest, a million in under a second on one GPU.
+      Segmentation from the eigenvectors of each CLIP layer gives the order of the two kinds of concept.
+      The figure-ground score, on ImageNet-Segmentation, reaches 0.63 at layer 4 and stays near that level up to layer 10.
+      The object category score, on the 20 categories of PASCAL VOC, is 0.21 at layer 4 and peaks at 0.50 at layer 9.
+      Figure-ground is encoded before object categories.
     </p>
-    <p class="in-short"><strong>In short</strong>Link similar features into a graph and cut it. Every piece of the input gets a group, with no brain data.</p>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>Segmentation score of each CLIP layer</summary>
+      <p>
+        <strong>Evaluation.</strong> Spectral clustering over all images with the top 10 eigenvectors of one CLIP layer; each class center is the mean eigenvector of the class's ground-truth pixels; each pixel is assigned to the class of highest cosine similarity, or to the background below a threshold chosen per layer. ImageNet-Segmentation has binary figure-ground labels; PASCAL VOC has 20 categories.
+      </p>
+      <div class="blog-table-wrap">
+        <table class="table" id="layer-chart-table">
+          <thead><tr><th>CLIP layer</th><th>Figure-ground (mIoU)</th><th>20 categories (mIoU)</th></tr></thead>
+          <tbody>
+            <tr><td>0</td><td>0.347</td><td>0.049</td></tr>
+            <tr><td>1</td><td>0.414</td><td>0.082</td></tr>
+            <tr><td>2</td><td>0.457</td><td>0.096</td></tr>
+            <tr><td>3</td><td>0.549</td><td>0.110</td></tr>
+            <tr><td>4</td><td>0.633</td><td>0.214</td></tr>
+            <tr><td>5</td><td>0.626</td><td>0.275</td></tr>
+            <tr><td>6</td><td>0.608</td><td>0.367</td></tr>
+            <tr><td>7</td><td>0.615</td><td>0.417</td></tr>
+            <tr><td>8</td><td>0.661</td><td>0.472</td></tr>
+            <tr><td>9</td><td>0.617</td><td>0.499</td></tr>
+            <tr><td>10</td><td>0.624</td><td>0.492</td></tr>
+            <tr><td>11</td><td>0.377</td><td>0.308</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Segmentation score of each CLIP layer on ImageNet-Segmentation (figure-ground) and PASCAL VOC (20 categories), from spectral clustering on the features of the single layer before alignment (Figure 5 of the paper; values read from the figure).</p>
+    </details>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="chart-legend" aria-hidden="true">
+      <span><span class="chart-key" style="color: #257de0;"></span>Figure-ground (ImageNet-Segmentation)</span>
+      <span><span class="chart-key" style="color: #f47230;"></span>20 object categories (PASCAL VOC)</span>
+    </div>
+    <div class="layer-chart" id="layer-chart" tabindex="0" role="img"
+         data-label-1="Figure-ground" data-label-2="20 categories"
+         aria-label="Line chart of the segmentation score (mIoU) of CLIP layers 0 to 11. The figure-ground score rises to 0.63 at layer 4 and stays near that level up to layer 10. The category score is 0.21 at layer 4 and rises to 0.50 at layer 9. Both scores drop at layer 11. The numbers are in the Results box of this section."></div>
+    <figcaption>
+      <strong>Segmentation score of each CLIP layer.</strong>
+      The two benchmarks differ, so the shapes of the two curves are compared, not the heights.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">Finding 3: from layer 4 on, figure and ground occupy nearly disjoint parts of the feature space</h3>
+    <p>
+      With one space for all layers, a patch is followed from layer to layer.
+      In a 2D t-SNE of the eigenvectors, each of the first layers of CLIP occupies a separate island, and foreground and background patches lie together inside the island.
+      Between layers 3 and 4 the foreground patches and the background patches leave the island in two directions.
+      From layer 4 to the last layer, the foreground patches stay in one part of the feature space and the background patches in another, and the two parts are nearly disjoint.
+      In DINOv2 the same separation happens between layers 4 and 5.
+    </p>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>Foreground and background patches from layer 3 to layer 4</summary>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Transition, CLIP layer 3 to layer 4</th><th>Foreground patches</th><th>Background patches</th></tr></thead>
+          <tbody>
+            <tr><td>To the foreground side of layer 4 (neighborhood A1 to B0)</td><td>0.44</td><td>0.16</td></tr>
+            <tr><td>To the background side of layer 4 (neighborhood A4 to B4)</td><td>0.06</td><td>0.36</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Transition probability: the proportion of patches that move from a neighborhood A at layer 3 to a neighborhood B at layer 4, in the 2D t-SNE of the eigenvectors. The paper marks five neighborhoods in each layer (Figure 10); the two rows are the transitions that separate foreground from background.</p>
+    </details>
+  </div>
+
+  <figure class="blog-figure">
+    <video class="autoplay-video" src="./static/videos/ac_move.mp4" poster="./static/images/ac_move.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Two 2D maps of all patches, colored by layer. Arrows show foreground patches on the left and background patches on the right moving from one CLIP layer to the next. In the first layers the two sets of arrows run through the same islands at the rim. From layer 4 on, the foreground arrows stay in the lower left of the central region and the background arrows in the upper part."></video>
+    <div class="frame-grid">
+      <div class="frame-item">
+        <div class="panel-label">Layer 2 to layer 3: together</div>
+        <img class="is-plain" src="./static/images/ac_move_2to3.jpg" alt="Frame of the animation for CLIP layer 2 to layer 3. The foreground arrows on the left and the background arrows on the right run through the same island at the upper right rim." loading="lazy">
+      </div>
+      <div class="frame-item">
+        <div class="panel-label">Layer 3 to layer 4: the separation</div>
+        <img class="is-plain" src="./static/images/ac_move_3to4.jpg" alt="Frame for CLIP layer 3 to layer 4. Both sets of arrows start at the same island on the right. The foreground arrows fan out to the lower half of the central region and the background arrows to the upper half." loading="lazy">
+      </div>
+      <div class="frame-item">
+        <div class="panel-label">Layer 5 to layer 6: apart</div>
+        <img class="is-plain" src="./static/images/ac_move_5to6.jpg" alt="Frame for CLIP layer 5 to layer 6. The foreground arrows stay in the lower left of the central region. The background arrows stay in the upper middle." loading="lazy">
+      </div>
+      <div class="frame-item">
+        <div class="panel-label">Layer 8 to layer 9: apart</div>
+        <img class="is-plain" src="./static/images/ac_move_8to9.jpg" alt="Frame for CLIP layer 8 to layer 9. The foreground arrows stay at the left and lower left of the central region. The background arrows stay in the upper middle and right." loading="lazy">
+      </div>
+    </div>
+    <figcaption>
+      <strong>From layer 4 on, foreground and background patches occupy nearly disjoint parts of the feature space.</strong>
+      Each dot is a patch in the 2D t-SNE of the eigenvectors, colored by layer.
+      The arrows follow foreground patches (left panel) and background patches (right panel) from one CLIP layer to the next.
+      Top: the animation over all layers.
+      Below: four steps of the animation. Up to layer 3 the two sets of arrows run through the same island. From layer 3 to layer 4 the arrows leave the island in two directions, and in the later layers the foreground arrows and the background arrows stay in separate regions.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p class="in-short"><strong>In short</strong>Aligned by brain prediction, every channel is described by the cortical regions the channel predicts. One Normalized Cut over the 7 million patches of all images, models and layers finds the same concepts in CLIP, DINOv2 and MAE: figure-ground in the middle layers, object categories later, and, from layer 4 of CLIP on, figure and ground in nearly disjoint parts of the feature space.</p>
+    <p class="story-link">Full story: <a href="https://huzeyann.github.io/AlignedCut/" target="_blank">AlignedCut</a></p>
+  </div>
+</section>
+
+
+<div class="part-label"><span>Part 2 · The model's own features</span>
+</div>
+
+<!-- 6. Own features -->
+<section id="features" class="blog-section">
+  <div class="blog-prose">
+    <h2>Brain recordings are few. What can a model's features tell us on their own?</h2>
+    <p>
+      Part 1 explains a model's features with brain recordings, and brain recordings are scarce.
+      This section uses the model's features alone: every patch of a set of images is a node of one graph, patches with similar features are strongly connected, and Normalized Cut (Shi and Malik, 2000) divides the graph into clusters.
+      A brain region has a known function, the same for every image, such as faces for FFA.
+      A cluster comes with no description: a person looks at the patches of the cluster to say what the cluster is.
+    </p>
+    <p>
+      The clusters also depend on which images share the graph, and many images in one graph show what one image does not.
+      The figure below solves twelve portrait photos in two ways, with close colors for patches with similar features.
+      Solved separately, one graph for each photo, the colors spread over the face and the background alike.
+      Solved together in one graph, the colors mark the parts of a face: the hair, the forehead, the eyes and the mouth each take one color, the same in all twelve photos.
+      The reason is that Normalized Cut is solved by the leading eigenvectors of the graph, and the leading eigenvectors correspond to the most salient features of the whole graph.
+      In one photo, the face and the background are equally salient. In twelve photos, the most salient feature is the variation inside a face.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <div class="nc-rows is-wide">
+        <span class="nc-row-label">Photos</span><img src="./static/images/nc_faces_photos.jpg" alt="Twelve portrait photos of different people." loading="lazy">
+        <span class="nc-row-label">Solved together</span><img src="./static/images/nc_faces_together.jpg" alt="The twelve photos colored with one shared code. In every photo the hair is red, the forehead is pale, the eyes are pink, the nose and the mouth are blue, and most of the background is green." loading="lazy">
+        <span class="nc-row-label">Solved separately</span><img src="./static/images/nc_faces_separate.jpg" alt="The twelve photos, each colored with a code of its own. Every photo has a different mix of colors, spread over the face and the background alike." loading="lazy">
+      </div>
+    </div>
+    <figcaption>
+      <strong>Twelve photos solved together and solved separately.</strong>
+      Each patch is colored by the spectral coordinates of the patch's feature in the last layer of DINOv2.
+      Middle: the twelve photos in one graph. A color is one part of the face in all twelve photos.
+      Bottom: one graph for each photo. The face and the background share the colors, and the colors of two photos are unrelated.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      With the thousands of frames of a first-person video in one graph, the leading eigenvectors mark the attributes of the main subject of the video, such as the arms and legs of the camera wearer (the video figure in Finding 1).
+      Several properties of a model, the findings below, can be seen only when many inputs are solved in one graph.
+    </p>
+
+    <h3 class="sub-head">Method: one affinity graph over all tokens, colored by the leading eigenvectors of the graph</h3>
+    <p>
+      The nodes of the graph are the tokens of all the inputs, the patches of images or the words of a text, and the edge between two nodes is weighted by the similarity of the two features.
+      The leading eigenvectors of the graph give each node a few values, the node's <strong>spectral coordinates</strong>.
+      For display, t-SNE reduces the spectral coordinates of each token to three values, shown as red, green and blue, so tokens with close coordinates have close colors.
+      The obstacle to many inputs in one graph is the affinity matrix, which has \(N^{2}\) entries for \(N\) nodes.
+      Our open-source library <a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut-pytorch</a> solves the eigenvectors on a sample of the nodes and propagates the eigenvectors to every other node, in time linear in \(N\).
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Normalized Cut and the Nyström approximation</summary>
+      <p>
+        <strong>Eigenvectors.</strong>
+        For features \(x_1, \dots, x_N\), the affinity is \(A_{ij} = \exp\!\big(-\lVert x_i - x_j \rVert^{2} / 2\sigma^{2}\big)\), with \(\sigma\) set from the pairwise distances of the data (by default their median).
+        With the degree matrix \(D_{ii} = \sum_j A_{ij}\), the spectral coordinates are the top \(k\) eigenvectors of the normalized affinity:
+      </p>
+      \[ \big(D^{-1/2} A\, D^{-1/2}\big)\,\Psi = \Psi \Lambda , \qquad \Psi \in \mathbb{R}^{N \times k} . \]
+      <p>
+        The second eigenvector is the relaxed solution of the two-way normalized cut, which minimizes the weight of the cut edges relative to the total connection of each side (Shi and Malik, 2000). The later eigenvectors refine the partition.
+      </p>
+      <p>
+        <strong>Nyström approximation.</strong>
+        Graphs of up to 8,192 nodes are solved exactly.
+        For larger graphs, \(m = \min(10{,}240,\, N/4)\) nodes are chosen by farthest point sampling, the eigenvectors are solved on the \(m \times m\) affinity, and every other node receives the affinity-weighted combination of the eigenvector values at its 32 nearest among 1,024 landmark nodes.
+        The eigen-solve costs \(O(m^{3})\) and the propagation \(O(N)\); the largest matrix in memory is \(10{,}240 \times 10{,}240\), about 400 MB, where the full affinity matrix of a million nodes would take 4 TB.
+      </p>
+      <p>
+        <strong>Farthest point sampling.</strong>
+        Features are imbalanced: a large background contributes many more tokens than a small object.
+        A uniform sample follows the density and can miss the small object. Farthest point sampling covers the feature space evenly.
+      </p>
+    </details>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>Speed</summary>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Nodes</th><th>Time for 10 eigenvectors (ms)</th></tr></thead>
+          <tbody>
+            <tr><td>100</td><td>3.0</td></tr>
+            <tr><td>10,000</td><td>68.0</td></tr>
+            <tr><td>100,000</td><td>397.0</td></tr>
+            <tr><td>1,000,000</td><td>798.5</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">ncut-pytorch 2.1.1 on one RTX 4090, random 768-dimensional features. From 100,000 to a million nodes only the propagation grows.</p>
+    </details>
+
+    <h3 class="sub-head">Finding 1: the spectral coordinates order the content of an image into a hierarchy of semantics</h3>
+    <p>
+      At a coarse level, an object forms one segment, alone or with semantically related objects. At a fine level, the object divides into parts. A segment is the same thing in every image of the graph.
+      On the DINOv3 features of three photos of a guitar player, the first 10 eigenvectors, discretized into 10 segments by k-way Normalized Cut, give the player's upper body, the guitar and the floor.
+      With 25 segments the head is separate from the jacket and the neck of the guitar from the body of the guitar, and with 100 segments each segment is a part of an object, such as one arm.
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Discrete segments by k-way Normalized Cut</summary>
+      <p>
+        The eigenvectors are defined up to an orthogonal rotation. k-way Normalized Cut (Yu and Shi, 2003) finds the rotation \(R\) that brings the row-normalized first \(k\) eigenvectors \(\tilde{\Psi}\) closest to a one-hot assignment, and node \(i\) joins segment \(\arg\max_{l} (\tilde{\Psi} R)_{il}\).
+        Each \(k\) is solved on its own from the first \(k\) eigenvectors, so the segments of two levels are not forced to nest.
+      </p>
+    </details>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="nc-cols"><span>Photo</span><span>k = 10</span><span>k = 25</span><span>k = 100</span><span>Continuous</span></div>
+    <img src="./static/images/nc_levels.jpg" alt="Three photos of a guitar player in a room, each followed by three segmentations and one continuous coloring. With 10 segments the player's upper body, the guitar and the floor are single regions. With 25 segments the head is separate from the jacket and the guitar neck from the guitar body. With 100 segments the regions are small parts. In the continuous coloring the guitar is purple in the first two photos." loading="lazy">
+    <figcaption>
+      <strong>From objects to parts.</strong>
+      Three photos of one room, with the DINOv3 features of all three in one graph.
+      Columns 2 to 4: the first \(k\) eigenvectors discretized into \(k\) segments, each segment in its own color.
+      Last column: the spectral coordinates reduced to three values by t-SNE and shown as red, green and blue.
+      A segment has the same color in the three photos.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The continuous coloring has a second reading: objects with close colors are similar in the feature space.
+      The stands and the tripods take close greens in the second and the third photo, far from the purple of the neck of the guitar.
+    </p>
+    <p>
+      A token belongs to one segment at every level, and the chain of segments from fine to coarse is the token's place in the hierarchy.
+      Six photos of the guitar player share one graph.
+      With the pointer on the body of the guitar, the smallest segments are parts of the body, the next segment is the body, and the largest segment joins the guitar with the stands, the tripods and the chair of the room, in all six photos.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="group-plate"><img src="./static/images/group_photos.gif" alt="Animation: six photos of a guitar player taken from different sides. As a pointer moves over one photo, nested colored regions light up in all six photos at once." loading="lazy"></div>
+    <img class="nc-still" src="./static/images/nc_hier_still.jpg" alt="Six photos of the guitar player. In each photo the body of the guitar is red with small purple and blue parts, and the guitar neck, the tripods, the music stand and the chair are orange." loading="lazy">
+    <figcaption>
+      <strong>The hierarchy of one token.</strong>
+      Top: the segments that contain the token under the pointer light up in all six photos, from the largest (orange) to the smallest (blue).
+      Bottom: one moment, with the token on the body of the guitar.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      In video, the nodes are the patches of all frames.
+      With three egocentric videos in one graph, the body of the camera wearer has the same color in the three videos and keeps the color from frame to frame, so a color follows a region through time.
+    </p>
+  </div>
+
+  <figure class="blog-figure nc-solo">
+    <div class="group-plate"><video src="./static/videos/group_video.mp4" autoplay loop muted playsinline preload="metadata" aria-label="Frames of three first-person videos, of riding, of a gym machine and of drumming, above the same frames colored by group. Arms and legs are orange in all three and stay orange over time."></video></div>
+    <figcaption>
+      <strong>Three videos in one graph.</strong>
+      Top: the frames. Bottom: each patch colored by the spectral coordinates, reduced to three values by t-SNE and shown as red, green and blue.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      In text, the nodes are the tokens of a language model.
+      In a Python function, the tokens with one role share a color, such as the occurrences of the variable <code>image</code> or the digits of the numbers.
+    </p>
+  </div>
+
+  <figure class="blog-figure nc-solo is-text">
+    <div class="group-plate"><img src="./static/images/group_text.webp" alt="A Python function whose tokens are colored by group. The word image has the same color on most lines, and the digits share another color." loading="lazy"></div>
+    <figcaption>
+      <strong>The tokens of a Python function.</strong>
+      Each token is colored by the spectral coordinates of the token's feature in a language model.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">Finding 2: CLIP keeps the semantics of the whole image, DINO keeps semantics and spatial layout, SAM keeps spatial layout</h3>
+    <p>
+      The spectral coordinates of different models on the same images show what each feature space keeps.
+      In the attention output of the last layer of CLIP, all patches of an image have nearly one color, and the color changes from image to image.
+      CLIP's features carry the semantics of the whole image and have lost the spatial layout.
+      DINOv2 separates each object from the background.
+      SAM follows edges and small regions, down to the letters on a banner.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <div class="nc-rows">
+        <span class="nc-row-label">Photo</span><img src="./static/images/nc_gal_photos.jpg" alt="Ten photos: a living room, a bear, a bedroom, a stop sign, teddy bears, a skier, a kitchen, a baseball player, a tennis player, a group of children." loading="lazy">
+        <span class="nc-row-label">CLIP</span><img src="./static/images/nc_gal_clip.jpg" alt="Ten squares, each nearly one flat color, a different color for each photo." loading="lazy">
+        <span class="nc-row-label">DINOv2</span><img src="./static/images/nc_gal_dino.jpg" alt="Ten squares in which the bear, the stop sign, the skier and the players stand out from the background as soft regions." loading="lazy">
+        <span class="nc-row-label">SAM</span><img src="./static/images/nc_gal_sam.jpg" alt="Ten squares with sharp regions and edges: furniture, the outline of the bear, the letters of a banner, single people in a group." loading="lazy">
+      </div>
+    </div>
+    <figcaption>
+      <strong>The last layer of three models on the same images.</strong>
+      Each patch of the attention output of the last layer (CLIP ViT-B/16, DINOv2 ViT-B/14 with registers, SAM ViT-B) is colored by spectral coordinates.
+      Each model has its own graph, so colors compare within a row.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      Semantics shows as correspondence across images.
+      On three photos of a mallard, DINOv3 and DINOv2 with registers give the head, the chest and the wing their own segments, and each part has the same color in the three photos.
+      SAM outlines the duck in the first photo, fragments the other two photos, and gives the head of one duck the color of the wings of another.
+      SAM's spatial detail is strong and SAM's semantics is weak.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <img src="./static/images/nc_ducks.jpg" alt="Three photos of a mallard and their segmentations by five models, in columns labeled dinov3, dinov2reg, dinov2, dinov1 and sam. In the dinov3 column the head is blue and the wing is orange in all three photos. In the dinov2 column the background is covered by a grid of small spots. In the sam column the regions are blocky, and the second and third photo break into many small pieces." loading="lazy">
+    </div>
+    <figcaption>
+      <strong>Three mallards in five models.</strong>
+      Each column is the k-way segmentation of one model's features, with the three photos in one graph, so a color is one segment in all three photos.
+      Columns: DINOv3, DINOv2 with registers, DINOv2, DINO and SAM.
+      DINOv2 without registers adds a grid of artifacts in the background.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">Finding 3: in attention, the queries divide an object into parts and the keys keep the object whole</h3>
+    <p>
+      Inside one attention layer, each patch has a query and a key, and Normalized Cut runs on either.
+      On the queries of DINOv2, a person is divided into parts: the head takes one color and the clothes another.
+      On the keys, the person takes close colors from head to foot.
+      Attention compares the query of each patch with the keys of all patches.
+      The two pictures suggest how the layer passes information between the whole and the part: the query describes the local part, the keys describe whole objects, and each patch refines its local feature with the features of the object the patch belongs to.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <div class="nc-rows">
+        <span class="nc-row-label">Photo</span><img src="./static/images/nc_qk_photos.jpg" alt="Six photos of single people, sitting, crouching or standing." loading="lazy">
+        <span class="nc-row-label">Queries</span><img src="./static/images/nc_qk_q.jpg" alt="The six photos colored by the spectral coordinates of the queries. The head of each person is red and the clothes are olive or yellow, with a noisy background." loading="lazy">
+        <span class="nc-row-label">Keys</span><img src="./static/images/nc_qk_k.jpg" alt="The six photos colored by the spectral coordinates of the keys. Each person is orange to pink from head to foot." loading="lazy">
+      </div>
+    </div>
+    <figcaption>
+      <strong>Queries and keys of DINOv2.</strong>
+      Each patch is colored by the spectral coordinates of the patch's query (middle) or key (bottom).
+      The queries and the keys have separate graphs, so colors compare within a row.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">Finding 4: a diffusion model has two feature phases, one for coarse semantics and one for spatial detail</h3>
+    <p>
+      The same dissection runs over every layer and every denoising timestep of a diffusion model, and the activations fall into two phases.
+      In the early layers at the early timesteps, the upper left of the grid, the activations encode coarse semantics: a cell shows a rough division into a few regions.
+      In the late layers at the late timesteps, the lower right, the activations encode fine-grained spatial detail: the outline of the cat, the ears and the whiskers are sharp.
+      The diffusion process switches back and forth between the two phases: the layers within a timestep pass from one phase to the other, and the switching repeats over the timesteps.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <img src="./static/images/nc_diffusion.jpg" alt="A grid of small colored pictures of a cat, one for each odd layer from 1 to 27 (columns) and each of ten denoising timesteps (rows). In the early layers at the early timesteps the pictures are red and green noise. In the late layers at the late timesteps the cat is red, sharply outlined, on a cyan background. A dashed circle marks each of the two regions, and two arrows join the circles. On the left, four images show the picture being generated, from noise to a gray cat." loading="lazy">
+    </div>
+    <figcaption>
+      <strong>Two feature phases in a diffusion model.</strong>
+      A diffusion model generating a cat; the four images on the left show the image at four timesteps, from noise to the result.
+      Each cell shows the activations of one layer (columns) at one denoising timestep (rows), colored by spectral coordinates.
+      The upper left circle marks the phase of coarse semantics and the lower right circle the phase of fine-grained spatial detail.
+      The two arrows stand for the repeated switching between the two phases during the diffusion process.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p class="in-short"><strong>In short</strong>A graph on the features alone needs no brain data and can grow to millions of nodes. The leading eigenvectors of a graph over many inputs show a hierarchy of semantics in images, video and text, what CLIP, DINO and SAM each keep, the division of work between queries and keys, and two feature phases in a diffusion model.</p>
     <p class="story-link">Full story: <a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut-pytorch documentation</a></p>
   </div>
 </section>
 
-<!-- 7. Shape -->
+<!-- 7. Vibe Space -->
 <section id="shape" class="blog-section">
+
   <div class="blog-prose">
-    <h2>The cut describes only the photos it was given. What lies between two photos?</h2>
-    <p class="blog-answer">Images that keep what the two photos share. A straight line in the graph coordinates passes through such images, and a straight line in the model's own space does not. Real images fill a thin, curved part of the space.</p>
+    <h2>Spectral coordinates explain what a model's features encode. Can the same coordinates be used to create new images?</h2>
     <p>
-      The eigenvectors of the cut do more than color the patches.
-      Each eigenvector gives every patch a number, and together the numbers place the patch at a point in a small space: its <strong>graph coordinates</strong>.
-      Two patches are close in the graph coordinates when the model treats them as alike.
-      In one graph on the patches of the violinist and the guitarist, the first coordinate is high on the instrument in both photos, the second on the arms and hands, and the third on the face.
+      The sections above use spectral coordinates to explain a model's features: every patch receives a few values from the leading eigenvectors of an affinity graph, and patches with similar features receive close values.
+      Vibe Space takes the same coordinates from explanation to application and uses the coordinates to create new images.
+      The task is to blend two images: from a photo of a violinist and a photo of a guitarist, generate the images in between.
+    </p>
+    <p>
+      The figure below compares three ways from the violinist to the guitarist.
+      GPT and Gemini return common kinds of image: GPT transfers the style of one photo to the other, and Gemini composes parts of the two instruments.
+      A straight line between the two photos in the feature space leaves the manifold of real images, the part of the feature space that real images occupy, and decodes to noise or to a garbled image.
+      Vibe Space follows a straight line in the spectral coordinates.
+      Decoded to images, the line passes through a man playing a lute, a kind of image that few photos show and that is still plausible.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <img src="./static/images/creative_path.jpg" alt="A curved surface colored from orange (common images) to blue (rare images). The violinist photo sits at point A on the left and the guitarist photo at point B on the right. A gray path over the orange ridge is labeled same old stuff, with the outputs of GPT and Gemini beside it. A magenta path through the blue valley passes a generated image of a man playing a lute. Two dashed paths end in a noise image and in a garbled image." loading="lazy">
+    </div>
+    <figcaption>
+      <strong>Paths from the violinist (A) to the guitarist (B).</strong>
+      Orange marks common kinds of image and blue marks rare kinds.
+      The gray path stays where images are common and returns the outputs of GPT and Gemini.
+      The magenta path crosses the rare region on the manifold and passes through the lute.
+      The dashed paths leave the manifold and end in noise or in a garbled image.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">Finding 1: with only two images in the graph, the leading eigenvectors mark what the two images share</h3>
+    <p>
+      The leading eigenvectors of a graph correspond to the most salient features of the whole graph, the property that showed the parts of a face in twelve portrait photos.
+      With only two images in the graph, the most salient features of the whole graph are the attributes the two images share.
+      Asked what a pair of images shares, the participants of our user study name one attribute for each pair, such as the hairstyle or the shape of the mouth.
+      We call the attribute the <strong>vibe</strong> of the pair.
+    </p>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <div class="vs-pairs">
+      <figure><img src="./static/images/vs_pair_1.jpg" alt="A small rodent showing its front teeth, next to a man baring his teeth." loading="lazy"><span>Facial expression (teeth and eyes)</span></figure>
+      <figure><img src="./static/images/vs_pair_2.jpg" alt="A pink fish with pursed lips, next to a woman pouting." loading="lazy"><span>Mouth shape</span></figure>
+      <figure><img src="./static/images/vs_pair_3.jpg" alt="A pastry with a swirl of caramel on top, next to a man with a swept-up quiff." loading="lazy"><span>Hairstyle</span></figure>
+      <figure><img src="./static/images/vs_pair_4.jpg" alt="A cartoon egg-shaped character, next to a bald man." loading="lazy"><span>Head shape</span></figure>
+      <figure><img src="./static/images/vs_pair_5.jpg" alt="A football player with long dreadlocks, next to a puppet with red yarn hair." loading="lazy"><span>Hairstyle</span></figure>
+      <figure><img src="./static/images/vs_pair_6.jpg" alt="A smiling woman in a white hat, next to a cat that appears to smile with closed eyes." loading="lazy"><span>Facial expression (smile and eyes)</span></figure>
+    </div>
+    <figcaption>
+      <strong>Six image pairs and the vibe of each pair.</strong>
+      The vibe under each pair is the attribute named by the ten participants of our user study.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      For the violinist and the guitarist, the vibe is the instrument and the way the instrument is played.
+      One affinity graph holds the 1,024 DINO patch tokens of each photo and nothing else.
+      The first spectral coordinate is high on the instrument in both photos, the second on the arms and hands, and the third on the face, with no label and no text prompt.
+      A graph on a whole dataset encodes every relation in the data at once, with nothing to say which attribute matters for the pair.
     </p>
   </div>
 
@@ -575,11 +1505,11 @@
       <div class="cut-head">Coordinate 2</div>
       <div class="cut-head">Coordinate 3</div>
       <img src="./static/images/violinist.jpg" alt="The violinist photo." loading="lazy">
-      <img src="./static/images/coord_violin_1.jpg" alt="The violinist photo as a grid of patches, colored by the first graph coordinate. The violin is red and everything else blue." loading="lazy">
+      <img src="./static/images/coord_violin_1.jpg" alt="The violinist photo as a grid of patches, colored by the first spectral coordinate. The violin is red and everything else blue." loading="lazy">
       <img src="./static/images/coord_violin_2.jpg" alt="The same grid colored by the second coordinate. The arms and hands are red, the violin deep blue." loading="lazy">
       <img src="./static/images/coord_violin_3.jpg" alt="The same grid colored by the third coordinate. The face is red, and so is the hand on the violin's neck." loading="lazy">
       <img src="./static/images/guitarist.jpg" alt="The guitarist photo." loading="lazy">
-      <img src="./static/images/coord_guitar_1.jpg" alt="The guitarist photo as a grid of patches, colored by the first graph coordinate. The guitar is red and everything else blue." loading="lazy">
+      <img src="./static/images/coord_guitar_1.jpg" alt="The guitarist photo as a grid of patches, colored by the first spectral coordinate. The guitar is red and everything else blue." loading="lazy">
       <img src="./static/images/coord_guitar_2.jpg" alt="The same grid colored by the second coordinate. The arms and hands are red, the guitar deep blue." loading="lazy">
       <img src="./static/images/coord_guitar_3.jpg" alt="The same grid colored by the third coordinate. The face is red, and so is the hand on the guitar's neck." loading="lazy">
       <div class="fgbg-key coord-key">
@@ -588,27 +1518,156 @@
       </div>
     </div>
     <figcaption>
-      <strong>The first three graph coordinates of the two photos.</strong>
+      <strong>The first three spectral coordinates of the two photos.</strong>
       Each patch is colored by its value, red high and blue low.
-      One graph holds the patches of both photos, so a coordinate means the same thing in each.
+      Both photos are in one graph, so a coordinate has the same meaning in the two photos.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">A straight line in the feature space leaves the manifold</h3>
+    <p>
+      The spectral coordinates are defined on the patches of the two photos.
+      A new image needs a position between the two photos, and the first candidate is a straight line in the feature space.
+      Diffusion-based morphing methods (DiffMorpher, Yu et al., AID) interpolate between two images inside a diffusion model.
+      Between two distant images, such as a man and a chocolate-topped banana that share a hairstyle, the intermediate frames are blurred or lose the attribute the two images share.
+    </p>
+
+    <details class="tech-box is-related">
+      <summary><span class="box-kind">Related work</span>Image morphing and manifold learning</summary>
+      <p>
+        Image morphing methods interpolate in the latent space of a generative model: GANs, and diffusion models as in DiffMorpher, AID and Yu et al.
+        AID, the closest, interpolates the attention inside the diffusion model and treats all attributes of the two images uniformly.
+        Vibe Space interpolates in a latent space learned from the feature graph of the two images, so the path follows the attributes that the leading eigenvectors share between the images.
+      </p>
+      <p>
+        Diffusion maps (Coifman and Lafon, 2006) give manifold coordinates for the nodes of a graph and no map back to the data space.
+        Vibe Space adds an encoder that reproduces the coordinates and a decoder that inverts the coordinates, both trained in seconds per image pair.
+      </p>
+    </details>
+  </div>
+
+  <figure class="blog-figure is-text-width">
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <img src="./static/images/vs_path_compare.jpg" alt="Four rows of images from a man with a dark quiff to a banana topped with chocolate. Row Ours: the man's face stays sharp while a banana grows around the neck, then the face turns into the banana under the chocolate quiff. Row DiffMorpher: the middle frames are a blurred face fading into the banana. Row Yu et al.: the middle frames are smeared. Row AID: sharp frames of a man, then stacked bananas with chocolate, with no quiff." loading="lazy">
+    </div>
+    <figcaption>
+      <strong>From a man to a chocolate-topped banana, which share a hairstyle.</strong>
+      Each row is one method, with five frames between the two inputs.
+      The frames of DiffMorpher and of Yu et al. fade one input into the other and are blurred in the middle.
+      The frames of AID are sharp and lose the hairstyle.
+      The path decoded from Vibe Space (top row) stays sharp and keeps the hair in every frame.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
     <p>
-      If these coordinates show how the model arranges images, a straight line from one photo to the other should pass through images that make sense.
-      A toy example, points in a plane, shows why.
-      The graph coordinates of the points come from a graph that links nearby points, so the coordinates change smoothly along each band and differ across the gap between the bands.
-      A straight line from A to B in these coordinates, mapped back to the plane, runs along the band around the bend.
-      The straight line in the plane cuts across.
+      A feature space such as CLIP's has hundreds of dimensions, and most positions in the space decode to a distorted or implausible image.
+      We call such positions <strong>holes</strong>.
+      Our hypothesis is that the holes come from a mismatch of dimensions.
+      The features of real images lie on a manifold of low intrinsic dimension inside the ambient feature space, and the manifold is curved.
+      A straight line between two distant points of a curved manifold runs mostly outside the manifold, through holes.
     </p>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>The feature manifold has low intrinsic dimension and is curved</summary>
+      <p>
+        About six latent dimensions carry the path between two images, in an ambient feature space of hundreds of dimensions.
+        In the ambient space, the path is curved.
+        Projected to two dimensions by PCA, the path decoded from Vibe Space bends away from the straight line between the two ends of the path in CLIP space.
+        From a green car to an apple-shaped car in a cartoon, the decoded path is 1.66 times as long as the straight line, and from a cartoon cat to a man, 2.64 times as long.
+      </p>
+      <figure class="blog-figure is-text-width">
+        <small class="scroll-hint">swipe sideways to see the whole figure</small>
+        <div class="blog-scroll">
+          <img src="./static/images/vs_curved.jpg" alt="Two rows, one per image pair. Left of each row: a plot of two paths projected by PCA, a blue straight line labeled Linear and an orange curve labeled Vibe Decoded that bends far below the line. The first plot reads length ratio 1.66 and direction change 37.74, the second length ratio 2.64 and direction change 42.13. Right of each row: three images along the straight line in a blue frame and three images along the decoded path in an orange frame, between a green car and an apple-shaped cartoon car in the first row, and between a cartoon cat with sunglasses and a man with sunglasses in the second." loading="lazy">
+        </div>
+        <figcaption>
+          <strong>The straight line and the decoded path in CLIP space, for two image pairs.</strong>
+          Left: the straight line between the two inputs (blue) and the path decoded from Vibe Space (orange), projected to two dimensions by PCA.
+          The length ratio is the length of the decoded path over the length of the straight line, and the direction change is the mean angle between successive steps of the decoded path.
+          Right: three images along the straight line (blue frame) and along the decoded path (orange frame).
+        </figcaption>
+      </figure>
+      <p>
+        <strong>Path nonlinearity score (PNS).</strong>
+        For a decoded path \(\gamma(\alpha)\) in CLIP space sampled at 20 points, PNS averages two normalized quantities: the ratio of the path length to the straight-line distance between the ends, and the mean angle between successive steps.
+        On comparisons where at least 66% of the raters agree which of two image pairs is harder to blend, the pair with the higher PNS is the harder one in 80.0% of the cases.
+      </p>
+    </details>
+  </div>
+
+  <div class="blog-prose">
+    <h3 class="sub-head">A straight line in the spectral coordinates follows the manifold</h3>
+    <p>
+      In a toy example, points in a plane lie on two curved bands, with A and B on one band.
+      The straight line from A to B crosses the gap between the bands, the hole of the toy.
+      In the affinity graph of the points, two points on opposite sides of the gap are close in the plane and far apart in the graph, because the edges lead from one point to the other only around the band.
+    </p>
+    <p>
+      Spectral coordinates scaled by powers of the eigenvalues form a diffusion map (Coifman and Lafon, 2006), in which the Euclidean distance between two nodes equals the diffusion distance between the two nodes on the graph.
+      A straight line between two nodes in the diffusion map therefore corresponds to a path along the data manifold, an approximate geodesic.
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Diffusion map</summary>
+      <p>
+        The DINO patch tokens \(x_i\) of the input images are the nodes of a graph with affinity \(W_{ij} = \exp\!\big(-\lVert x_i - x_j\rVert^{2}/\sigma^{2}\big)\), \(\sigma^{2} = \sum_d \mathrm{Var}(x^{(d)})\), and degree \(D_{ii} = \sum_j W_{ij}\).
+        The random walk on the graph has the transition matrix \(P = D^{-1}W\). The eigenvectors of \(P\), \(\psi_1, \psi_2, \dots\) with eigenvalues \(\mu_1 \ge \mu_2 \ge \dots\) below the trivial one, the solutions of \((D - W)\,\psi = (1-\mu)\,D\,\psi\), give the diffusion map
+      </p>
+      \[ \Psi_t(x_i) = \big(\mu_1^{t}\psi_1(i),\ \dots,\ \mu_m^{t}\psi_m(i)\big), \qquad d_t(x_i, x_j) = \big\lVert \Psi_t(x_i) - \Psi_t(x_j) \big\rVert_2 , \]
+      <p>
+        where \(d_t\) is the diffusion distance after \(t\) steps of the random walk: \(d_t\) compares where random walks from the two nodes arrive after \(t\) steps.
+        The diffusion map (Coifman and Lafon, 2006) is a construction of manifold learning, unrelated to diffusion models for image generation.
+      </p>
+    </details>
+  </div>
+
+  <figure class="blog-figure is-narrow">
+    <video class="autoplay-video" src="./static/videos/vs_unroll.mp4" poster="./static/images/vs_unroll.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Animation of the toy points. The points start on two curved bands in the plane and move until the band from A to B is a nearly straight segment."></video>
+    <figcaption>
+      <strong>The diffusion map unrolls the band.</strong>
+      The points move from their positions in the plane to their leading spectral coordinates.
+      In the spectral coordinates, the stretch of the band from A (red) to B (blue) is nearly straight.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      Each point of the line is mapped back to the plane by the inverse diffusion map, an optimization over the plane for the position whose spectral coordinates match the interpolated coordinates.
+      Mapped back, the line from A to B follows the band around the bend, and the straight line in the plane cuts across the gap.
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Geodesic by the inverse diffusion map</summary>
+      <p>
+        With \(\Psi_t\) the diffusion map on the first \(m\) eigenvectors, for two nodes \(x_A, x_B\) and \(\alpha \in [0,1]\) the target is \(\Psi_t(x_\alpha) = (1-\alpha)\,\Psi_t(x_A) + \alpha\,\Psi_t(x_B)\), and the path is
+      </p>
+      \[ \gamma(\alpha) = \arg\min_{x^{*}}\ \big\lVert \Psi_t(x^{*}) - \Psi_t(x_\alpha) \big\rVert_2^{2} . \]
+      <p>
+        The number of eigenvectors \(m\) selects one scale. Vibe Space averages the objective over a nested family of scales, the flag.
+      </p>
+      <p>
+        <strong>Why not a shortest path on the graph.</strong>
+        Dijkstra's algorithm finds a path through existing nodes and depends on every single edge. One noisy edge or one outlier that bridges the gap creates a shortcut, and the shortest path takes the shortcut.
+        The diffusion map uses the whole graph through the eigenvectors, which filters out local noise of this kind.
+      </p>
+      <figure class="blog-figure is-narrow">
+        <video class="autoplay-video" src="./static/videos/vs_dijkstra.mp4" poster="./static/images/vs_dijkstra.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Animation on the toy points. An orange dashed path found by Dijkstra's algorithm runs from A straight across the gap to B. A green path, found step by step from the diffusion map, follows the band around the arch to B."></video>
+        <figcaption>
+          The Dijkstra path (orange, dashed) cuts across the gap, and the path from the diffusion map (green) follows the band.
+          The background is the mismatch of spectral coordinates that the inverse diffusion map minimizes for the current \(\alpha\), yellow low.
+        </figcaption>
+      </figure>
+    </details>
   </div>
 
   <figure class="blog-figure is-text-width">
     <div class="toy-card">
-      <p class="toy-head">Graph coordinates of the points</p>
+      <p class="toy-head">Spectral coordinates of the points</p>
       <div class="toy-maps">
-        <figure><img src="./static/images/toy_coord_1.jpg" alt="The points over a background colored by the first graph coordinate: red over the left band, blue over the right band." loading="lazy"><span>Coordinate 1</span></figure>
+        <figure><img src="./static/images/toy_coord_1.jpg" alt="The points over a background colored by the first spectral coordinate: red over the left band, blue over the right band." loading="lazy"><span>Coordinate 1</span></figure>
         <figure><img src="./static/images/toy_coord_2.jpg" alt="The same points colored by the second coordinate: red at both outer ends, blue along the bottom of the right band." loading="lazy"><span>Coordinate 2</span></figure>
         <figure><img src="./static/images/toy_coord_3.jpg" alt="The same points colored by the third coordinate: red at the lower left end and along the bottom, blue along the top of the arch." loading="lazy"><span>Coordinate 3</span></figure>
       </div>
@@ -618,9 +1677,9 @@
       </div>
       <div class="toy-pair">
         <div>
-          <p class="toy-head">In the graph coordinates</p>
+          <p class="toy-head">In the spectral coordinates</p>
           <div class="toy-plot">
-            <img src="./static/images/toy_coords_axes.png" alt="The same points plotted in their first three graph coordinates, on 3D axes labeled coordinate 1, 2 and 3. The points form a bent line. The path from A to B runs straight along one arm of it, colored from red at A to blue at B." loading="lazy">
+            <img src="./static/images/toy_coords_axes.png" alt="The same points plotted in their first three spectral coordinates, on 3D axes labeled coordinate 1, 2 and 3. The points form a bent line. The path from A to B runs straight along one arm of it, colored from red at A to blue at B." loading="lazy">
             <svg viewBox="0 0 471 480" aria-hidden="true">
               <text x="340" y="152">A</text>
               <text x="194" y="324" text-anchor="end">B</text>
@@ -643,90 +1702,127 @@
         </div>
       </div>
       <p class="toy-key">
-        <span><i class="k-path"></i>Straight line in the graph coordinates</span>
+        <span><i class="k-path"></i>Straight line in the spectral coordinates</span>
         <span><i class="k-straight"></i>Straight line in the plane</span>
       </p>
     </div>
     <figcaption>
       <strong>Points in a plane.</strong>
-      Top: each point colored by one of its first three graph coordinates, red high and blue low.
+      Top: each point colored by one of its first three spectral coordinates, red high and blue low.
       Bottom left: the points placed by these three numbers. The path from A to B (red to blue) is a straight line in these coordinates.
       Bottom right: mapped back to the plane, the same path follows the band around the bend, and the straight line in the plane (dashed) cuts across.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
+    <h3 class="sub-head">Vibe Space: an encoder, a decoder and a flag loss</h3>
     <p>
-      On the two photos, the straight line through the model's own space gives blurred or distorted images.
-      The straight line in the graph coordinates, mapped back step by step, passes through images that make sense.
-      Halfway along, the man plucks a small, round-bodied instrument, roughly a lute.
-      Neither photo contains a lute.
+      The inverse diffusion map is one optimization for every point of the line, too slow for image features.
+      Two small MLPs, trained on the two photos alone, replace the optimization.
+      An encoder maps the DINO feature of each patch to a latent vector \(z\) of about six dimensions.
+      A decoder maps any \(z\) to a CLIP feature, which a frozen IP-Adapter, a Stable Diffusion model conditioned on CLIP image features, renders as an image.
+      The latent space is <strong>Vibe Space</strong>.
     </p>
+
+    <details class="tech-box is-setup">
+      <summary><span class="box-kind">Setup</span>Training of one Vibe Space</summary>
+      <p>
+        <strong>Training.</strong> One Vibe Space is trained for each image pair: encoder and decoder are 4-layer MLPs with hidden size 256, 0.72 million parameters; Adam, learning rate 1e-3, 1,000 steps. Inputs are 512 pixels wide, with 1,024 DINO tokens per image; the graph eigenvectors use a Nyström approximation with 500 anchor nodes.
+        Training takes 15 seconds and a blend under 30 seconds on one RTX 4090. IP-Adapter and Stable Diffusion are frozen.
+      </p>
+    </details>
   </div>
 
   <figure class="blog-figure">
-    <div class="blend-wrap">
-      <div class="blend-strip">
-        <figure>
-          <img src="./static/images/violinist.jpg" alt="The violinist photo.">
-          <span>Violinist</span>
-        </figure>
-        <figure class="is-new">
-          <img src="./static/images/lute.jpg" alt="Generated black-and-white image of a man in a dark suit plucking a small, round-bodied string instrument held like a guitar." loading="lazy">
-          <span>In between: a lute</span>
-        </figure>
-        <figure>
-          <img src="./static/images/guitarist.jpg" alt="Color photo of a seated man in a dark suit playing a classical guitar in front of a pink wall." loading="lazy">
-          <span>Guitarist</span>
-        </figure>
-      </div>
-    </div>
     <small class="scroll-hint">swipe sideways to see the whole figure</small>
     <div class="blog-scroll">
-      <img src="./static/images/creative_path.jpg" alt="A curved surface colored from orange (common images) to blue (rare images). The violinist photo sits at point A on the left and the guitarist photo at point B on the right. A gray path over the orange ridge is labeled same old stuff, with the outputs of GPT and Gemini beside it. A magenta path through the blue valley passes a generated image of a man playing a lute. Two dashed paths end in a noise image and in a garbled image." loading="lazy">
+      <img src="./static/images/vs_method.png" alt="A diagram in three panels. Left: the violinist photo A and the guitarist photo B enter an encoder MLP. Middle, labeled Vibe Space: six heat maps show the spectral coordinates psi 2, psi 3 and psi 4 on both photos, and a 3D scatter plot of latent vectors shows a straight path z of alpha from A to B. Right: a decoder MLP maps the path to a curved path gamma of alpha through a cloud of gray points, and three points of the path are rendered as images, from a violin-like to a guitar-like instrument." loading="lazy">
     </div>
     <figcaption>
-      <strong>From the violinist (A) to the guitarist (B).</strong>
-      Top: the blend. The image in the middle was generated.
-      Bottom: orange marks common kinds of image and blue marks rare ones.
-      The magenta path stays on the surface and passes through the lute.
-      The dashed paths leave the surface and end in noise.
+      <strong>Vibe Space for the two photos.</strong>
+      Left: the DINO patch features of the two photos enter the encoder.
+      Middle: the heat maps are the first three spectral coordinates, labeled &psi;<sub>2</sub> to &psi;<sub>4</sub>, on both photos. The scatter plot shows three of the latent dimensions, with the straight line \(z(\alpha)\) from A to B.
+      Right: the decoder maps the line to a curved path \(\gamma(\alpha)\) in CLIP space, and each point of the path is rendered as an image.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
     <p>
-      The path follows what the two photos share: the instrument and the way it is played, and not the color of the photo or the wall.
-      We call that shared attribute the vibe.
-      To follow the vibe, the path has to be right at every scale of the grouping at once, from coarse to fine.
+      In an ordinary autoencoder, nothing fixes the geometry of the latent space.
+      Vibe Space is trained with a <strong>flag loss</strong>. The Gram matrix \(z z^{\top}\) of the latent vectors has to match the kernel of the spectral coordinates, the matrix of inner products between the spectral coordinates of every two patches.
+      With the two matrices matched, linear interpolation in Vibe Space is linear interpolation of the spectral coordinates.
+      Decoding a straight line in Vibe Space is then a closed-form approximation of the geodesic given by the inverse diffusion map, with no optimization for the points of the line.
     </p>
-    <details class="blog-details">
-      <summary>Every scale at once: the flag space</summary>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Flag kernel, training losses, why interpolation is linear</summary>
       <p>
-        The graph coordinates come ordered from coarse to fine. The first few separate the big groups, and the later ones split the big groups into smaller parts.
-        A path has to follow some set of coordinates, and keeping a fixed number of them picks one scale and drops the rest.
-        With too few coordinates, the path sees only the big groups. With too many, the fine detail takes over.
-        Either way, the path mapped back from the coordinates jumps.
+        <strong>Encoder and decoder.</strong>
+        An encoder \(f\) maps DINO tokens to \(z = f(x) \in \mathbb{R}^{d}\), \(d \approx 6\), and a decoder \(g\) maps \(z\) to CLIP features.
+      </p>
+      <p>
+        <strong>Flag kernel.</strong>
+        Write \(\Psi^{1:m}(x_i)\) for the first \(m\) spectral coordinates of patch \(i\).
+        The flag is the nested family \(\Psi^{1:m_1} \subset \Psi^{1:m_2} \subset \dots\) with \(m_k \in \mathcal{M} = \{4, 8, \dots, 64\}\).
+        The flag kernel collects the inner products of the spectral coordinates over the flag:
+      </p>
+      \[ S(\Psi(x))_{ij} = \frac{1}{|\mathcal{M}|}\sum_{m_k \in \mathcal{M}} \Psi^{1:m_k}(x_i)\,\Psi^{1:m_k}(x_j)^{\top} . \]
+      <p>
+        <strong>Training losses.</strong>
+      </p>
+      \[ \mathcal{L}_{\mathrm{flag\_enc}} = \big\lVert z z^{\top} - S(\Psi(x)) \big\rVert^{2}, \qquad
+         \mathcal{L}_{\mathrm{flag\_dec}} = \big\lVert z z^{\top} - S(\Psi(g(z))) \big\rVert^{2} \]
+      \[ \mathcal{L}_{\mathrm{sample}} = \big\lVert z_s z_s^{\top} - S(\Psi(g(z_s))) \big\rVert^{2}, \qquad
+         \mathcal{L}_{\mathrm{recon}} = \big\lVert x^{\mathrm{clip}} - g(f(x^{\mathrm{dino}})) \big\rVert^{2} \]
+      <p>
+        \(z_s\) are random samples of the latent space; \(\mathcal{L}_{\mathrm{sample}}\) is the term that reaches latent positions without data.
+        The spectral coordinates of decoded features, which are not nodes of the graph, are computed by Nyström extension.
+        The loss weights are 1, 0.01, 0.01 and 1.
+      </p>
+      <p>
+        <strong>Why interpolation is linear.</strong>
+        For two nodes \(x_A, x_B\) and \(\alpha \in [0,1]\), the interpolated coordinates are \(\Psi_t(x_\alpha) = (1-\alpha)\,\Psi_t(x_A) + \alpha\,\Psi_t(x_B)\), with \(\Psi_t\) the diffusion map.
+        Averaged over the flag, the path of the inverse diffusion map is
+      </p>
+      \[ \gamma(\alpha) = \arg\min_{x^{*}}\ \frac{1}{|\mathcal{M}|}\sum_{m_k \in \mathcal{M}} \big\lVert \Psi_t^{1:m_k}(x^{*}) - \Psi_t^{1:m_k}(x_\alpha) \big\rVert_2^{2} . \]
+      <p>
+        Expanding the squared norms shows that the objective equals a distance between flag kernels, \(\gamma(\alpha) = \arg\min_{x^{*}} \lVert S(\Psi(x^{*})) - S(\Psi(x_\alpha)) \rVert_F^{2}\).
+        With \(z z^{\top} \approx S(\Psi(x))\) from training, the objective in the latent space becomes
+      </p>
+      \[ z^{*} = \arg\min_{z}\ \big\lVert z z^{\top} - z_\alpha z_\alpha^{\top} \big\rVert_F^{2}, \qquad z_\alpha = (1-\alpha)\,z_A + \alpha\,z_B , \]
+      <p>
+        which is minimized at \(z^{*} = z_\alpha\). Hence \(\gamma(\alpha) \approx g(z_\alpha)\).
+      </p>
+    </details>
+
+    <p>
+      The kernel is averaged over a flag, the nested family of the first 4, the first 8, up to the first 64 eigenvectors, so the latent geometry matches the spectral coordinates from coarse to fine.
+      The line joins matched segments of the two photos, such as the body of the violin and the body of the guitar.
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Why the loss runs over a flag of scales</summary>
+      <p>
+        The eigenvectors are ordered from coarse to fine. The first few describe the overall layout of the data, and the later eigenvectors describe local detail.
+        A fixed number of eigenvectors selects one scale.
+        In the toy, a path computed from the first three eigenvectors jumps along the band, and a path computed from the first eight jumps across the gap.
+        A flag is a nested family of subspaces, here the first 4, the first 8, up to the first 64 eigenvectors.
+        The flag loss averages the kernel over the family, so the latent geometry has to match the spectral coordinates at every scale at once.
       </p>
       <figure class="blog-figure">
-        <img src="./static/images/flag_space_toy.jpg" alt="The toy points in a plane. Left: eight maps of graph coordinates, labeled psi 2 to psi 9, each in red and blue. Middle top: a straight path in the first three coordinates, mapped back to the plane, jumps in two places along the band. Middle bottom: a straight path in the first eight coordinates, mapped back, jumps straight from A to B across the gap. Right: the path that uses the flag space follows the band from A to B with fewer jumps." loading="lazy">
+        <small class="scroll-hint">swipe sideways to see the whole figure</small>
+        <div class="blog-scroll">
+          <img src="./static/images/flag_space_toy.jpg" alt="The toy points in a plane. Left: eight maps of spectral coordinates, labeled psi 2 to psi 9, each in red and blue. Middle top: a straight path in the first three coordinates, mapped back to the plane, jumps in two places along the band. Middle bottom: a straight path in the first eight coordinates, mapped back, jumps straight from A to B across the gap. Right: the path that uses the flag space follows the band from A to B with fewer jumps." loading="lazy">
+        </div>
         <figcaption>
-          The points in a plane from before, from A to B. Left: the first eight graph coordinates, labeled &psi;<sub>2</sub> to &psi;<sub>9</sub> (&psi;<sub>2</sub> is coordinate 1).
-          Middle: a straight path using only the first three coordinates (top) or the first eight (bottom), mapped back to the plane. Both jump.
+          <strong>One scale and all scales, on the toy.</strong>
+          The points in a plane, from A to B. Left: the first eight spectral coordinates, labeled &psi;<sub>2</sub> to &psi;<sub>9</sub> (&psi;<sub>2</sub> is coordinate 1).
+          Middle: a straight path using only the first three coordinates (top) or the first eight (bottom), mapped back to the plane, with the jumps marked.
           Right: the path that uses all the scales of the flag together jumps less.
         </figcaption>
       </figure>
       <p>
-        Vibe Space keeps every scale instead. It nests the sets of coordinates: the first 4, the first 8, and so on up to the first 64.
-        A nested sequence of spaces like this is called a flag.
-        Each point of the path is mapped back to the image whose coordinates match at every scale of the flag, on average.
-        The small Vibe Space is trained the same way: the flag loss makes Vibe Space agree with the graph coordinates at all the scales of the flag together.
-      </p>
-      <p>
-        On real image pairs, a single scale works only in its own case.
-        The fine coordinates alone work best when the shared attribute is small and local, and the coarse coordinates alone work best on the hardest pairs.
-        The whole flag works well on easy and hard pairs alike.
-        Without the flag loss, the blend misses the main attribute the two images share.
+        On a real pair, an orange with a grinning face and a smiling woman, the path follows the grin, the attribute the two images share, only when the loss covers all the scales.
       </p>
       <figure class="blog-figure">
         <div class="flag-abl">
@@ -741,7 +1837,7 @@
           <img src="./static/images/flag_abl_4.jpg" alt="Seven images from the orange to the woman. The third image already shows the woman's room, with the orange as a head on her body." loading="lazy">
         </div>
         <figcaption>
-          <strong>One pair from the paper's ablation.</strong>
+          <strong>The scales of the flag loss on one image pair.</strong>
           Each row is one path from image 1 to image 2.
           With all the scales of the flag, the middle of the path is the orange turned into a grinning human face.
           With fine coordinates only, the path switches from the orange to the woman in one step.
@@ -749,154 +1845,309 @@
           Without the flag loss, the third image already puts the orange on the woman's body in her room.
         </figcaption>
       </figure>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Flag \(\mathcal{M}\)</th><th>High difficulty</th><th>Medium difficulty</th><th>Low difficulty</th></tr></thead>
+          <tbody>
+            <tr><td>Multi-scale, \(\{4, 8, \dots, 64\}\)</td><td>0.523</td><td>0.580</td><td>0.643</td></tr>
+            <tr><td>Fine only, \(\{64\}\)</td><td>0.554</td><td>0.555</td><td>0.652</td></tr>
+            <tr><td>Coarse only, \(\{4\}\)</td><td>0.575</td><td>0.573</td><td>0.647</td></tr>
+            <tr><td>No flag loss</td><td>0.514</td><td>0.556</td><td>0.602</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Attribute-Masked DreamSim between the midpoint blend and the two inputs, averaged over both inputs (Table 4 of the paper). The similarity is computed inside the mask of the shared attribute named by the raters. The columns group the image pairs by the blend difficulty rated by people.</p>
+      <p>
+        Each single scale is best in one regime: the fine scale on low-difficulty pairs, where the shared attribute is small and local, and the coarse scale on high-difficulty pairs.
+        The multi-scale flag is the one setting used for all pairs.
+        Without the flag loss, the path misses the main shared attribute.
+      </p>
     </details>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Which regions are joined: matched segments</summary>
+      <p>
+        The two photos are not aligned patch by patch, and the violin has to change into the guitar, not into the wall behind the guitarist.
+        The tokens of each image are clustered into segments by \(k\)-way Normalized Cut, and the segments of the two images are matched by the Hungarian algorithm, giving a correspondence \(\pi\).
+        With \(z_A\) and \(z_B\) the latent vectors of the two images, the path is \(z_\alpha = z_A + \alpha\,(\pi(z_B) - z_A)\) for \(\alpha \in [0, 1]\).
+        The decoder \(g\) maps the path to CLIP features \(x^{\mathrm{clip}}_\alpha = g(z_\alpha)\), which IP-Adapter renders.
+      </p>
+      <figure class="blog-figure is-medium">
+        <img class="is-plain" src="./static/images/vs_match.jpg" alt="The violinist photo, the patches of the violinist photo colored by segment, the patches of the guitarist photo colored by segment, and the guitarist photo. A black arrow runs from the blue segment on the body of the violin to the blue segment on the body of the guitar." loading="lazy">
+        <figcaption>
+          <strong>Matched segments of the two photos.</strong>
+          Each color is one segment of patches.
+          The arrow joins one matched pair, the body of the violin and the body of the guitar.
+        </figcaption>
+      </figure>
+    </details>
+
+    <h3 class="sub-head">Finding 2: a straight line in Vibe Space decodes to a path of plausible images</h3>
     <p>
-      So real images fill a thin, curved part of the model's space.
-      That part is thin because its intrinsic dimension is small: about six graph coordinates are enough for the trip between two photos, while the ambient space, the model's own feature space, has hundreds of dimensions.
-      That part is curved because the path that stays on real images bends in the ambient space, so the straight line in the ambient space leaves the real images and gives blurred ones.
+      Decoded step by step from the violinist to the guitarist, the line gives a sharp image of one player with one instrument at every step.
+      The bow disappears, the violin becomes a small, round-bodied instrument that is plucked, and the body of the instrument then grows into the guitar.
+      The path follows the vibe of the pair, the instrument and the way the instrument is played.
     </p>
-    <p class="in-short"><strong>In short</strong>A straight line in the graph coordinates is a curved path in the model's space, and the images along it make sense. Real images fill a thin, curved part of that space.</p>
+  </div>
+
+  <figure class="blog-figure">
+    <div class="vs-video">
+      <video class="autoplay-video" src="./static/videos/vs_blend_path.mp4" poster="./static/images/vs_blend_poster.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Animation of generated images. A guitarist turns step by step into a violinist and back; in between, the man plucks a small dark round-bodied instrument."></video>
+    </div>
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <div class="vs-strip">
+        <p class="vs-ends"><span>Violinist</span><span>Guitarist</span></p>
+        <div class="vs-frames">
+          <img src="./static/images/vs_blend_1.jpg" alt="Frame 1: a man plays a violin with a bow, in black and white." loading="lazy">
+          <img src="./static/images/vs_blend_2.jpg" alt="Frame 2: the man holds a smaller violin lower, with a thin bow." loading="lazy">
+          <img src="./static/images/vs_blend_3.jpg" alt="Frame 3: the man plucks a small, dark, round-bodied instrument with a short neck; the bow is gone." loading="lazy">
+          <img src="./static/images/vs_blend_4.jpg" alt="Frame 4: the man plays a small light-colored guitar; color appears in the room." loading="lazy">
+          <img src="./static/images/vs_blend_5.jpg" alt="Frame 5: the man plays a guitar in front of pink panels." loading="lazy">
+          <img src="./static/images/vs_blend_6.jpg" alt="Frame 6: the guitar is larger, held as in the guitarist photo." loading="lazy">
+          <img src="./static/images/vs_blend_7.jpg" alt="Frame 7: a seated man plays a classical guitar in front of a pink wall." loading="lazy">
+        </div>
+      </div>
+    </div>
+    <figcaption>
+      <strong>The line in Vibe Space between the violinist and the guitarist, decoded.</strong>
+      Top: the images decoded along the line, played from the guitarist to the violinist and back.
+      Bottom: seven frames of the animation at equal intervals, from the violinist to the guitarist. The third frame shows a small plucked instrument that neither photo contains.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      The same holds for pairs of unrelated things that look alike.
+      Between a fish and a shouting man, every decoded image has a wide open mouth.
+      Between a person with long curly hair and a bird with long down on its head, the long hair stays while the face turns into the head of the bird.
+      Between a frowning man and a puppet of an eagle, the heavy brows and the downturned mouth stay.
+    </p>
+  </div>
+
+  <figure class="blog-figure">
+    <small class="scroll-hint">swipe sideways to see the whole figure</small>
+    <div class="blog-scroll">
+      <div class="vs-clips">
+        <video class="autoplay-video" src="./static/videos/vs_pair_mouth.mp4" poster="./static/images/vs_pair_mouth_poster.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Top: a photo of a fish with a wide open mouth and a photo of a man shouting with his mouth wide open. Bottom: an animation of generated images in which the fish turns step by step into the man and back; the open mouth stays in every frame."></video>
+        <video class="autoplay-video" src="./static/videos/vs_pair_hair.mp4" poster="./static/images/vs_pair_hair_poster.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Top: a photo of a person with long curly dark hair and a photo of a young sea bird with long brown down around its head. Bottom: an animation of generated images in which the person turns step by step into the bird and back; the long hair stays around the head."></video>
+        <video class="autoplay-video" src="./static/videos/vs_pair_frown.mp4" poster="./static/images/vs_pair_frown_poster.jpg" autoplay loop muted playsinline preload="metadata" aria-label="Top: a photo of an older man with a frown and a photo of a blue puppet of an eagle with heavy brows. Bottom: an animation of generated images in which the man turns step by step into the puppet and back; the heavy brows and the downturned mouth stay."></video>
+      </div>
+    </div>
+    <div class="blog-scroll">
+      <div class="vs-seq">
+        <p class="vs-ends"><span>Image 1</span><span>Seven frames decoded along the line, at equal intervals</span><span>Image 2</span></p>
+        <img class="is-plain" src="./static/images/vs_pairs_frames.jpg" alt="Three rows of nine images. Row 1: a photo of a fish with a wide open mouth, seven generated images in which the fish turns step by step into a shouting man, each with a wide open mouth, and the photo of the shouting man. Row 2: a photo of a person with long curly hair, seven generated images in which the person turns into a bird with a long beak that keeps the long hair around its head, and a photo of a young sea bird with long brown down. Row 3: a photo of an older man with a frown, seven generated images in which the man turns into a blue puppet of an eagle that keeps the heavy brows and the downturned mouth, and a photo of the puppet." loading="lazy">
+      </div>
+    </div>
+    <figcaption>
+      <strong>Three more pairs, decoded along the line in Vibe Space.</strong>
+      Top: in each clip, the two input images are on top, and below are the images decoded along the line, played from the first image to the second and back.
+      Bottom: the same three lines as still frames, one row for each pair. The first input image is on the left, the second on the right, and between the two are seven frames of the clip at equal intervals.
+      The pairs are a fish and a shouting man, a person with long hair and a bird, and a frowning man and a puppet of an eagle.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <details class="tech-box is-setup">
+      <summary><span class="box-kind">Setup</span>Image pairs, baselines, raters</summary>
+      <p>
+        <strong>Data.</strong> 44 image pairs from Totally Looks Like, pairs of unrelated things that look alike, and 300 pairs of architectural designs.
+      </p>
+      <p>
+        <strong>Baselines.</strong> CLIP Avg (the mean of the two CLIP embeddings, rendered by the same IP-Adapter), GPT Image 1 and Gemini 2.5 Flash Image with step-by-step prompting; in the appendix AID, DiffMorpher and Yu et al.
+      </p>
+      <p>
+        <strong>Raters.</strong> Ten raters compare image pairs for creative potential and blend difficulty, which sorts the pairs into high, medium and low difficulty. Six raters (Totally Looks Like) and four raters (Architecture) rank the blends of the four methods after naming the attribute the two images share. GPT-5 serves as an LLM judge with the same instructions.
+      </p>
+    </details>
+
+    <details class="tech-box is-results">
+      <summary><span class="box-kind">Results</span>Human preference and comparison with blending methods</summary>
+      <figure class="blog-figure">
+        <small class="scroll-hint">swipe sideways to see the whole figure</small>
+        <div class="blog-scroll">
+          <img src="./static/images/vs_qual.jpg" alt="Eight image pairs, each with the blends of four methods in columns labeled Ours, GPT, Gemini and CLIP Avg. For a map and a chicken, Ours is a green map in the outline of a chicken, GPT is a chicken covered in green texture, Gemini is a chicken with the map behind it, and CLIP Avg is a chicken with a green textured body on a street. The other pairs are a toy bug and a woman, an old man and a puppet eagle, a young man and a drawing of an ape, and four pairs of buildings." loading="lazy">
+        </div>
+        <figcaption>
+          <strong>Eight image pairs and the blends of four methods.</strong>
+          The Vibe Space column (Ours) fuses the attribute the two images share, such as the outline for the map and the chicken (top left).
+          CLIP Avg is the mean of the two CLIP embeddings, rendered by the same IP-Adapter as Vibe Space.
+        </figcaption>
+      </figure>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead>
+            <tr><th rowspan="2">Method</th><th colspan="2">High difficulty</th><th colspan="2">Medium difficulty</th><th colspan="2">Low difficulty</th><th colspan="2">Architecture</th></tr>
+            <tr><th>Human</th><th>LLM</th><th>Human</th><th>LLM</th><th>Human</th><th>LLM</th><th>Human</th><th>LLM</th></tr>
+          </thead>
+          <tbody>
+            <tr><td>CLIP Avg</td><td>13.3</td><td>13.3</td><td>21.4</td><td>7.1</td><td>26.7</td><td>0.0</td><td>39.0</td><td>21.7</td></tr>
+            <tr><td>Gemini</td><td>6.7</td><td>6.7</td><td>7.1</td><td>7.1</td><td>6.7</td><td>13.3</td><td>5.0</td><td>8.3</td></tr>
+            <tr><td>GPT</td><td>20.0</td><td>40.0</td><td>21.4</td><td>50.0</td><td>40.0</td><td>66.7</td><td>14.0</td><td>30.3</td></tr>
+            <tr><td><strong>Vibe Space</strong></td><td>60.0</td><td>40.0</td><td>50.0</td><td>35.7</td><td>26.7</td><td>20.0</td><td>42.0</td><td>39.7</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Share of image pairs (%) on which each method's blend is preferred, by human raters and by the LLM judge (Table 1 of the paper). The first three column groups are Totally Looks Like pairs by rated blend difficulty.</p>
+      <div class="blog-table-wrap">
+        <table class="table">
+          <thead><tr><th>Method</th><th>High difficulty</th><th>Medium difficulty</th><th>Low difficulty</th></tr></thead>
+          <tbody>
+            <tr><td><strong>Vibe Space</strong></td><td>0.586</td><td>0.602</td><td>0.652</td></tr>
+            <tr><td>AID</td><td>0.507</td><td>0.519</td><td>0.565</td></tr>
+            <tr><td>GPT</td><td>0.374</td><td>0.302</td><td>0.399</td></tr>
+            <tr><td>Gemini</td><td>0.399</td><td>0.292</td><td>0.486</td></tr>
+            <tr><td>CLIP Avg</td><td>0.584</td><td>0.583</td><td>0.640</td></tr>
+            <tr><td>Yu et al.</td><td>0.530</td><td>0.487</td><td>0.576</td></tr>
+            <tr><td>DiffMorpher</td><td>0.437</td><td>0.513</td><td>0.569</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="table-note">Attribute-Masked DreamSim against current blending methods on Totally Looks Like (Table 3 of the paper).</p>
+    </details>
+
+    <p class="in-short"><strong>In short</strong>With only two images in the graph, the leading spectral coordinates mark what the two images share. A straight line in Vibe Space, a latent space tied to the spectral coordinates by a flag loss, decodes to a path on the feature manifold through rare and plausible images. A straight line in the feature space runs through holes.</p>
     <p class="story-link">Full story: <a href="https://huzeyann.github.io/VibeSpace-webpage/" target="_blank">Vibe Space</a></p>
   </div>
 </section>
 
-<!-- 8. Computation -->
-<section id="computation" class="blog-section">
-  <div class="blog-prose">
-    <h2>Real inputs fill only a thin part of the space. Does a layer need its full calculation in that part?</h2>
-    <p class="blog-answer">No. Within each group, the layer's MLP is nearly a straight line in the graph coordinates, so the MLP's result can be interpolated from results the MLP has already computed.</p>
-    <p>
-      In every layer, a block called the MLP runs a large calculation on each piece of the input.
-      The MLP can take any point of the space as input, but real inputs come only from the thin part.
-    </p>
-    <p>
-      Take a model that answers questions about pictures, and ask the model &ldquo;What instrument is he playing?&rdquo; about the violinist, then about the guitarist.
-      The words repeat, and so do the suit and the wall.
-    </p>
-  </div>
-
-  <figure class="blog-figure is-text-width">
-    <div class="ask-card">
-      <div class="ask-pair">
-        <div class="ask-col">
-          <p class="ask-head">First question</p>
-          <p class="ask-sub">Everything is computed.</p>
-          <div class="ask-photo">
-            <img src="./static/images/violinist.jpg" alt="The violinist photo. The violin, the man's dark suit and the plain wall behind him are circled." loading="lazy">
-            <svg viewBox="0 0 446 448" aria-hidden="true">
-              <circle class="ring is-back" cx="80" cy="322" r="56" stroke-width="5"/>
-              <text class="is-back" x="80" y="420" font-size="30" stroke-width="4">suit</text>
-              <circle class="ring is-back" cx="368" cy="96" r="54" stroke-width="5"/>
-              <text class="is-back" x="368" y="192" font-size="30" stroke-width="4">wall</text>
-              <circle class="ring is-asked" cx="262" cy="268" r="74" stroke-width="5"/>
-              <text class="is-asked" x="322" y="388" font-size="30" stroke-width="4">violin</text>
-            </svg>
-          </div>
-          <p class="ask-qa">Q: &ldquo;What instrument is he playing?&rdquo;<br>A: &ldquo;A violin.&rdquo;</p>
-        </div>
-        <div class="ask-col">
-          <p class="ask-head">Later question</p>
-          <p class="ask-sub">Most of the question has been seen before.</p>
-          <div class="ask-photo">
-            <img src="./static/images/guitarist.jpg" alt="The guitarist photo. The guitar, the man's dark suit and the plain wall behind him are circled." loading="lazy">
-            <svg viewBox="0 0 774 774" aria-hidden="true">
-              <circle class="ring is-back" cx="208" cy="246" r="62" stroke-width="8.5"/>
-              <text class="is-back" x="78" y="264" font-size="52" stroke-width="7">suit</text>
-              <circle class="ring is-back" cx="668" cy="520" r="80" stroke-width="8.5"/>
-              <text class="is-back" x="668" y="662" font-size="52" stroke-width="7">wall</text>
-              <circle class="ring is-asked" cx="300" cy="452" r="152" stroke-width="8.5"/>
-              <text class="is-asked" x="330" y="676" font-size="52" stroke-width="7">guitar</text>
-            </svg>
-          </div>
-          <p class="ask-qa">Q: &ldquo;<span class="is-seen">What instrument is he playing?</span>&rdquo;<br>A: &ldquo;A <span class="is-new">guitar</span>.&rdquo;</p>
-        </div>
-      </div>
-      <p class="ask-key">
-        <span><i class="k-seen"></i>Seen before: looked up</span>
-        <span><i class="k-new"></i>New: computed</span>
-        <span><i class="k-back"></i>Picture content that comes back</span>
-      </p>
-    </div>
-    <figcaption>
-      <strong>The same question about two photos.</strong>
-      The second question has a different answer and still repeats most of the work, because what comes back are pieces of the calculation, not finished answers.
-    </figcaption>
-  </figure>
-
-  <div class="blog-prose">
-    <p>
-      The MLP has no memory, so the MLP runs in full both times, on inputs that land in the same few neighborhoods.
-      In a neighborhood the MLP has already seen, a new result can be filled in from the results nearby instead of computed.
-    </p>
-    <p>
-      Filling in between known results is interpolation. The blend solved the same problem for images, with the same graph coordinates.
-      In the ambient space, the thin part that real inputs fill is curved, so a straight-line formula holds only over a tiny patch, just as the straight line between the two photos gave blurred images.
-      In the graph coordinates, the thin part lies flat: a few numbers instead of hundreds, and two inputs are close only when the model treats them alike.
-      So in the graph coordinates, one straight-line formula holds across a whole neighborhood.
-    </p>
-  </div>
-
-  <figure class="blog-figure is-text-width">
-    <div class="sketch-card">
-      <p class="sketch-key">
-        <span><i class="is-hit"></i>Looked up: the stored formula</span>
-        <span><i class="is-miss"></i>Computed: the original MLP</span>
-      </p>
-      <div id="mlp-sketch"></div>
-    </div>
-    <figcaption>
-      <strong>Looking up instead of computing.</strong>
-      The dark curve is the MLP, drawn over one graph coordinate of its input. Where inputs pile up (grey), a short straight piece (orange) is stored in place of the MLP.
-      An input that lands on a stored piece is looked up. Other inputs go to the full MLP.
-    </figcaption>
-  </figure>
-
-  <div class="blog-prose">
-    <p>
-      So for each neighborhood we store one small straight-line formula in the graph coordinates, fitted to the MLP's results in that neighborhood.
-      The groups of the cut decide how big a neighborhood may be.
-      One formula cannot match the MLP across a coarse group, so we follow the splits into finer groups until the formula stays within a set error.
-    </p>
-    <details class="blog-details">
-      <summary>See the groups set the size of a neighborhood, on a toy example</summary>
-      <figure class="blog-figure">
-        <small class="scroll-hint">swipe sideways to see the whole figure</small>
-        <div class="blog-scroll">
-          <img src="./static/images/mlp_toy.webp" alt="Left: a toy function drawn as a colored disk, with recorded inputs marked as crosses that cluster in part of the disk. Middle: the inputs are split into two groups at depth 2 and into smaller groups at depth 4, and a simple formula is fitted in each group. The formulas of the two big groups do not look like the original and are rejected. Four of the smaller groups match and are accepted. Right: only the area of those four groups is marked cache hit. The rest of the disk is gray and marked cache miss." loading="lazy">
-        </div>
-        <figcaption>
-          Left: a toy function, colored by its value, with recorded inputs (crosses).
-          With two big groups (depth 2), neither formula looks like the original, so both are rejected.
-          Split further (depth 4), four smaller groups match and are accepted.
-          Lookups happen only inside those four groups (right).
-        </figcaption>
-      </figure>
-    </details>
-    <p>
-      On Qwen3.5-9B, about one in four of the MLP's calculations land where one formula is enough, on pictures that were not used to fit the formulas.
-      These calculations are the repeated parts: the fixed wording of the questions, and the backgrounds.
-    </p>
-    <p class="in-short"><strong>In short</strong>The blend and the cache solve one problem, interpolation, and both work in the graph coordinates, where the thin part of the space lies flat. A quarter of a layer's calculations are predictable enough to interpolate.</p>
-    <p class="story-link">Full story: <a href="https://huzeyann.github.io/mlp-cache.html" target="_blank">MLP Cache</a></p>
-  </div>
-</section>
-
-<!-- What's next -->
+<!-- 8. M-space -->
 <section id="next" class="blog-section blog-takeaway">
   <div class="blog-prose">
-    <h2>Interpolation runs between the data. What does a point off the data map back to?</h2>
-    <p class="blog-answer">In M-space, a point off the data maps back into the empty space between the data, onto the shape the data outline.</p>
+    <h2>The line between two images runs through empty space. Can the geometry of the empty space be constrained?</h2>
+    <p class="blog-answer">The geometry of the negative space, the part of the latent space that holds no data, can be constrained to be smooth. A less rigid flag loss also lets the latent space unfold a folded manifold.</p>
     <p>
-      The blend drew a straight line in the graph coordinates between two photos and mapped each point of the line back to an image.
-      Only the two ends were photos. The points in between lie off the data, in the space that real images leave empty.
-      The graph coordinates are solved on the data and nowhere else, so the graph coordinates alone do not say what a point off the data should map back to.
+      Vibe Space creates a new image by decoding a point on the straight line between two images in a latent space.
+      M-space and Vibe Space are one design: an encoder into a few latent dimensions, a decoder back, and a flag loss that ties the latent geometry to the spectral coordinates, the leading eigenvectors of the affinity graph of the features.
+      An eigenvector has values only at the nodes of the graph, the data.
+      The line between two images runs mostly through the <strong>negative space</strong>, the part of the latent space that holds no data, and with the data alone the geometry of the negative space is unconstrained.
     </p>
     <p>
-      M-space is the project that remains.
-      An encoder embeds each high-dimensional feature in a space of a few dimensions, and a decoder turns any position there back into a feature.
-      The encoder is trained to match the graph-spectral eigenvectors of the high-dimensional input: the eigenvectors computed from the positions in M-space must agree with those computed from the features.
-      The low-d intrinsic space behind the lute was an early version.
+      Constraining the negative space needs the value of an eigenvector at a point that is not a node, an out-of-sample extension.
+      Vibe Space used Nyström propagation, which gives the new point the affinity-weighted average of the values at the nearest nodes.
+      Away from the data, the nearest node dominates the average, so the extended eigenvector is nearly constant on each Voronoi cell of the data and breaks along the cell borders.
+      M-space uses append-one: the new point joins the graph as one more node, and the eigenvectors of the enlarged graph are solved again, at the cost of one small eigendecomposition for every new point.
+      The values from append-one change smoothly and follow the data.
+      For three corners of a triangle, eigenvectors 1 and 2 from append-one vary across the plane like the horizontal and vertical coordinates, and eigenvectors 5 and 6 like the radius and the angle of polar coordinates.
+      The eigenvectors have a sensible geometry where there is no data.
     </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>Out-of-sample extension: Nyström propagation and append-one</summary>
+      <p>
+        <strong>Nyström propagation.</strong>
+        For a new point \(x\) with affinities \(K_j = A(x, x_j)\) to its nearest nodes \(\mathcal{N}(x)\), the extended eigenvector is
+      </p>
+      \[ \psi(x) = \frac{\sum_{j \in \mathcal{N}(x)} K_j\,\psi(x_j)}{\sum_{j \in \mathcal{N}(x)} K_j} . \]
+      <p>
+        With a Gaussian affinity, the ratio between the affinities to the nearest and to the second nearest node grows without bound as \(x\) moves away from the data, so \(\psi(x)\) tends to the value at the nearest node.
+      </p>
+      <p>
+        <strong>Append-one.</strong>
+        The new point becomes node \(n+1\) of the graph, with self-affinity \(w_0\). The degree of the new node is \(d_x = w_0 + \sum_j K_j\), and the degrees of the old nodes become \(d'_j = d_j + K_j\).
+        The normalized affinity of the enlarged graph is projected on the subspace spanned by the new node and the top \(p\) eigenvectors \(U\) of the original normalized affinity \(S\) (a Rayleigh-Ritz step), which gives a symmetric matrix of size \(p+1\):
+      </p>
+      \[ T = \begin{pmatrix} \alpha &amp; b^{\top} U \\ U^{\top} b &amp; U^{\top} R\, S\, R\, U \end{pmatrix}, \qquad
+         \alpha = \frac{w_0}{d_x}, \quad b_j = \frac{K_j}{\sqrt{d_x\, d'_j}}, \quad R = \operatorname{diag}\!\Big(\sqrt{d_j / d'_j}\Big) . \]
+      <p>
+        The first component of each eigenvector of \(T\) is the value of that eigenvector at the new point.
+        Every new point costs one eigendecomposition of size \(p+1\); the figure uses \(p = 127\).
+      </p>
+    </details>
+
+    <details class="tech-box is-setup">
+      <summary><span class="box-kind">Setup</span>The triangle</summary>
+      <p>
+        Points on the first and last third of each edge of a triangle in the plane.
+        Gaussian affinity with \(\sigma\) equal to the median pairwise distance, the library default.
+        Each panel evaluates one eigenvector on a 320 by 320 grid over the plane, by Nyström propagation (top) and by append-one (bottom), on its own color scale.
+      </p>
+    </details>
+  </div>
+
+  <figure class="blog-figure is-medium ms-ext">
+    <div class="ms-card">
+      <small class="scroll-hint">swipe sideways to see the whole figure</small>
+      <div class="ext-scroll">
+        <div class="ext-grid">
+          <p class="ext-col">Eigenvector 1</p><p class="ext-col">Eigenvector 2</p><p class="ext-col">Eigenvector 3</p><p class="ext-col">Eigenvector 4</p><p class="ext-col">Eigenvector 5</p><p class="ext-col">Eigenvector 6</p>
+          <p class="ext-row">Nyström propagation</p>
+          <img src="./static/images/ms_ext_nystrom_1.png" alt="Nyström, eigenvector 1: blue around the bottom-left corner and red around the bottom-right corner, split by a straight vertical border." loading="lazy">
+          <img src="./static/images/ms_ext_nystrom_2.png" alt="Nyström, eigenvector 2: red around the top corner and blue around the two bottom corners, split by straight borders that meet in the middle." loading="lazy">
+          <img src="./static/images/ms_ext_nystrom_3.png" alt="Nyström, eigenvector 3: red on the left and blue on the right of the top corner, divided by a sharp straight line, with straight wedges below." loading="lazy">
+          <img src="./static/images/ms_ext_nystrom_4.png" alt="Nyström, eigenvector 4: red along the bottom and blue on the right, in wedges with straight borders that meet in the middle." loading="lazy">
+          <img src="./static/images/ms_ext_nystrom_5.png" alt="Nyström, eigenvector 5: red at the tips of the three corners and blue between them, in patches with straight borders." loading="lazy">
+          <img src="./static/images/ms_ext_nystrom_6.png" alt="Nyström, eigenvector 6: six alternating red and blue wedges that meet at the middle of the triangle." loading="lazy">
+          <p class="ext-row">Append-one</p>
+          <img src="./static/images/ms_ext_appendone_1.png" alt="Append-one, eigenvector 1: a smooth change from blue on the left of the plane to red on the right." loading="lazy">
+          <img src="./static/images/ms_ext_appendone_2.png" alt="Append-one, eigenvector 2: a smooth change from blue at the bottom of the plane to red at the top." loading="lazy">
+          <img src="./static/images/ms_ext_appendone_3.png" alt="Append-one, eigenvector 3: red in the upper left and blue in the upper right, paler below, with smooth curved borders." loading="lazy">
+          <img src="./static/images/ms_ext_appendone_4.png" alt="Append-one, eigenvector 4: blue on the right and in the lower left, red at the top and bottom, with smooth curved borders." loading="lazy">
+          <img src="./static/images/ms_ext_appendone_5.png" alt="Append-one, eigenvector 5: blue inside the triangle, changing smoothly to red in every direction away from the middle." loading="lazy">
+          <img src="./static/images/ms_ext_appendone_6.png" alt="Append-one, eigenvector 6: six sectors around the middle of the triangle that alternate smoothly between red and blue." loading="lazy">
+        </div>
+      </div>
+      <p class="ms-key">
+        <span>Negative <i class="k-val"></i> Positive</span>
+        <span><i class="k-ink"></i>Points</span>
+      </p>
+    </div>
+    <figcaption>
+      <strong>Eigenvectors of a 2D point set, extended to the whole plane.</strong>
+      The points (black) are the three corners of a triangle: the first and last third of each edge.
+      Color is the eigenvector's value at each location: red positive, blue negative, white zero.
+      Top: Nyström propagation. The values change along straight lines that meet in the middle of the triangle.
+      Bottom: append-one. The values change smoothly: eigenvectors 1 and 2 like the horizontal and vertical coordinates, 5 and 6 like the radius and the angle.
+    </figcaption>
+  </figure>
+
+  <div class="blog-prose">
+    <p>
+      M-space is trained with <strong>negative points</strong>: positions in the negative space, decoded into features.
+      Each negative point enters a graph of real features as one more node, the eigenvectors are solved with the negative point in the graph, and the latent positions have to match these eigenvectors as well.
+      The flag loss then constrains the geometry of the negative space as well as the geometry at the data.
+    </p>
+    <p>
+      M-space also changes the flag loss.
+      Vibe Space matches the Gram matrix of the latent vectors to the kernel of the spectral coordinates, which makes linear interpolation in the latent space linear in the spectral coordinates.
+      M-space computes eigenvectors a second time, from an affinity graph on the latent positions, and matches the kernel of these eigenvectors to the kernel of the eigenvectors of the features.
+      The derivation for linear interpolation no longer holds exactly, and the latent space becomes less rigid: M-space unfolds a folded manifold.
+      For points on the edges of a cube and a tetrahedron, M-space lays the twelve corners out in two dimensions.
+    </p>
+
+    <details class="tech-box is-method">
+      <summary><span class="box-kind">Method</span>The two flag losses and training</summary>
+      <p>
+        <strong>The two losses.</strong>
+        Write \(\mathrm{eig}(\cdot)\) for the leading eigenvectors of the affinity graph on its argument, and \(S(\cdot)\) for the flag kernel of a set of eigenvectors.
+      </p>
+      \[ \text{Vibe Space:}\quad \big\lVert z z^{\top} - S(\mathrm{eig}(x)) \big\rVert^{2}
+         \qquad\qquad
+         \text{M-space:}\quad \big\lVert S(\mathrm{eig}(z)) - S(\mathrm{eig}(x)) \big\rVert^{2} \]
+      <p>
+        The first loss fixes the latent vectors themselves, up to a rotation, and gives the closed-form interpolation of Vibe Space.
+        The second loss fixes only the eigenvectors of the latent graph, so any latent layout with the same spectral structure is allowed.
+        In the code, the M-space loss is the distance between projectors, \(1 - \operatorname{tr}(P_x P_z)/r\), with \(P_x\) and \(P_z\) the rank-\(r\) projectors on the eigenvectors of the features and of the latent positions.
+      </p>
+      <p>
+        <strong>Training.</strong>
+        The objective is to embed the features in a low-dimensional latent space whose graph eigenvectors match the graph eigenvectors of the features.
+        Each step draws 512 points and 32 random subgraphs of 256 points, and computes the eigenvectors of every subgraph twice, from the features and from the latent positions.
+        Stage 1, the first half of the steps, matches eigenvectors 2 to 4. Stage 2 also matches eigenvectors 2 to 16, and replaces one node of every subgraph with a negative point, a random latent position decoded into a feature.
+        A reconstruction loss trains the decoder.
+        In the backward pass through the eigendecomposition, the factor \(1/(\lambda_i - \lambda_j)\) is replaced by \((\lambda_i - \lambda_j)/\big((\lambda_i - \lambda_j)^{2} + \tau^{2}\big)\), which stays bounded when two eigenvalues are close.
+      </p>
+    </details>
+
+    <details class="tech-box is-setup">
+      <summary><span class="box-kind">Setup</span>The cube and the tetrahedron</summary>
+      <p>
+        3,600 points on the edges of a cube and a tetrahedron, with the middle third of every edge removed.
+        A two-dimensional M-space is trained for 10,000 steps with the default settings of <code>ncut_pytorch.mspace</code>.
+        The affinity is half Gaussian and half Laplacian, with \(\sigma\) set for a mean affinity of 0.75.
+      </p>
+    </details>
   </div>
 
   <figure class="blog-figure">
@@ -924,66 +2175,17 @@
       <strong>M-space of points on the edges of a cube and a tetrahedron.</strong>
       The middle third of every edge is removed.
       Left: the points, colored by their position in M-space. Middle: M-space, with the points in black and every position in its color.
-      Right: every position of M-space decoded back to 3D, in the same colors. The empty parts of M-space decode to the space between the points, the gaps in the edges included.
+      Right: every position of M-space decoded back to 3D, in the same colors. The negative space decodes to the space between the points, the gaps in the edges included.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
     <p>
-      Most of M-space is empty, so most points of an interpolation are not data.
-      With positive points only, that is the data alone, the loss compares eigenvectors at the data and nowhere else, so the geometry of the negative space, the empty parts of M-space, is unconstrained.
-      Training therefore also uses <strong>negative points</strong>: positions in the negative space, decoded into features.
-      Each negative point is appended to a graph of real features as one more node, the eigenvectors are solved again, and the positions in M-space have to match those eigenvectors as well.
-    </p>
-    <details class="blog-details ms-ext">
-      <summary>Eigenvectors in the empty space: Nyström propagation versus append-one</summary>
-      <p>
-        An eigenvector has values only at the nodes of its graph.
-        To give an eigenvector a value at a new point, Nyström propagation averages the values of the nearest data points.
-        Away from the data, which points are nearest changes abruptly, so the values change along straight lines, the borders of the Voronoi cells of the data, instead of following the data.
-        Append-one adds the new point to the graph as one more node and solves the eigenvectors again, restricted to the top eigenvectors plus the new node, so each point costs one small eigendecomposition.
-        The values from append-one change smoothly and follow the data.
-      </p>
-      <figure class="blog-figure">
-        <div class="ms-card">
-          <small class="scroll-hint">swipe sideways to see the whole figure</small>
-          <div class="ext-scroll">
-            <div class="ext-grid">
-              <p class="ext-col">Eigenvector 1</p><p class="ext-col">Eigenvector 2</p><p class="ext-col">Eigenvector 3</p><p class="ext-col">Eigenvector 4</p><p class="ext-col">Eigenvector 5</p>
-              <p class="ext-row">Nyström propagation</p>
-              <img src="./static/images/ms_ext_nystrom_1.png" alt="Nyström, eigenvector 1: red around the bottom-right corner and pale blue elsewhere, split by straight borders that meet near the middle." loading="lazy">
-              <img src="./static/images/ms_ext_nystrom_2.png" alt="Nyström, eigenvector 2: red around the bottom-left corner, blue around the top corner, split by straight borders." loading="lazy">
-              <img src="./static/images/ms_ext_nystrom_3.png" alt="Nyström, eigenvector 3: red on the left and blue on the right of the top corner, divided by a sharp vertical line, with straight wedges below." loading="lazy">
-              <img src="./static/images/ms_ext_nystrom_4.png" alt="Nyström, eigenvector 4: wedges of red and blue that radiate from the middle of the triangle." loading="lazy">
-              <img src="./static/images/ms_ext_nystrom_5.png" alt="Nyström, eigenvector 5: six alternating red and blue wedges that meet at the middle of the triangle." loading="lazy">
-              <p class="ext-row">Append-one</p>
-              <img src="./static/images/ms_ext_appendone_1.png" alt="Append-one, eigenvector 1: red around the bottom-right corner fading smoothly to blue around the other two." loading="lazy">
-              <img src="./static/images/ms_ext_appendone_2.png" alt="Append-one, eigenvector 2: red around the bottom-left corner fading smoothly to blue around the top corner." loading="lazy">
-              <img src="./static/images/ms_ext_appendone_3.png" alt="Append-one, eigenvector 3: a round red area left of the top corner and a round blue area to its right, with a smooth curved border." loading="lazy">
-              <img src="./static/images/ms_ext_appendone_4.png" alt="Append-one, eigenvector 4: red along the bottom edge, blue to the sides, with smooth curved borders." loading="lazy">
-              <img src="./static/images/ms_ext_appendone_5.png" alt="Append-one, eigenvector 5: a smooth red band shaped like a star through the middle of the triangle, blue between its arms." loading="lazy">
-            </div>
-          </div>
-          <p class="ms-key">
-            <span>Negative <i class="k-val"></i> Positive</span>
-            <span><i class="k-ink"></i>Points</span>
-          </p>
-        </div>
-        <figcaption>
-          <strong>Eigenvectors of a 2D point set, extended to the whole plane.</strong>
-          The points (black) are the three corners of a triangle: the first and last third of each edge.
-          Color is the eigenvector's value at each location: red positive, blue negative, white zero.
-          Top: Nyström propagation. The values change along straight lines that meet in the middle of the triangle.
-          Bottom: append-one. The values change smoothly and follow the points.
-          Both rows start from the same eigenvectors on the points.
-        </figcaption>
-      </figure>
-    </details>
-    <p>
-      Draw a straight line in M-space between two opposite corners of one face of the cube, and decode the line.
-      Line 1 joins two corners of the back face and runs mostly through empty M-space. Decoded, line 1 crosses the empty middle of the face, close to the straight line between the two corners in 3D.
-      Line 2, on the top face, decodes near two edges, through the corner where the two edges meet.
-      Both decoded paths stay flat on their face of the cube.
+      The points lie on the edges of the cube, and a face of the cube holds no data points.
+      A straight line in M-space between two opposite corners of one face runs through the negative space.
+      Decoded, line 1 crosses the empty middle of the back face, close to the straight line between the two corners in 3D, and line 2 runs on the top face near two edges.
+      A path through a region with no data decodes onto a face of the manifold.
+      The face has no data points: M-space obtains the face from training with the geometric constraint on the negative space.
     </p>
   </div>
 
@@ -1008,27 +2210,14 @@
     <figcaption>
       <strong>Interpolation in M-space, decoded.</strong>
       Left: two straight lines in M-space, each between opposite corners of one face of the cube (1: back face, 2: top face).
-      Right: the lines decoded back to 3D. Both stay on their face.
+      Right: the lines decoded back to 3D. Each decoded line lies on a face of the cube, where there are no data points.
       Dashed: the straight lines between the same corners in 3D.
     </figcaption>
   </figure>
 
   <div class="blog-prose">
-    <p>
-      The M-space paper is planned for arXiv before April 2027.
-    </p>
-    <p class="in-short"><strong>In short</strong>Interpolation passes through points that are not data. M-space maps those points back too: a straight line in M-space between two corners of a face decodes onto that face, even where no point lies.</p>
-
-    <p style="margin-top: 2.5rem;"><strong>The projects behind each step</strong></p>
-    <ul class="project-list">
-      <li><span class="step-name">The bridge</span><span><a href="https://huzeyann.github.io/mem/" target="_blank">Memory Encoding Model</a> <small>· Algonauts 2023 challenge winner</small></span></li>
-      <li><span class="step-name">Layers</span><span><a href="https://huzeyann.github.io/BrainDecodesDeepNets/" target="_blank">Brain Decodes Deep Nets</a> <small>· CVPR 2024</small></span></li>
-      <li><span class="step-name">Channels</span><span><a href="https://huzeyann.github.io/AlignedCut/" target="_blank">AlignedCut</a> <small>· arXiv</small></span></li>
-      <li><span class="step-name">Features</span><span><a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut-pytorch</a> <small>· open-source library</small></span></li>
-      <li><span class="step-name">Shape</span><span><a href="https://huzeyann.github.io/VibeSpace-webpage/" target="_blank">Vibe Space</a> <small>· CVPR 2026</small></span></li>
-      <li><span class="step-name">Computation</span><span><a href="https://huzeyann.github.io/mlp-cache.html" target="_blank">MLP Cache</a> <small>· arXiv preprint coming soon</small></span></li>
-      <li><span class="step-name">Off the data</span><span>M-space <small>· in progress</small></span></li>
-    </ul>
+    <p class="in-short"><strong>In short</strong>M-space is the same encoder and decoder as Vibe Space, with the geometry of the negative space constrained: the eigenvectors there are solved by append-one and change smoothly, where Nyström propagation leaves Voronoi cells. A path through a region with no data decodes onto a face of the manifold that has no data points. A less rigid flag loss lets M-space unfold a folded manifold.</p>
+    <p class="story-link">Code: <a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut_pytorch.mspace</a></p>
   </div>
   <script>
   /* start the rotating views of one figure together, so they turn in step */
@@ -1046,78 +2235,47 @@
   </script>
 </section>
 
+<!-- Remaining work and publications -->
+<section id="remaining" class="blog-section">
+  <div class="blog-prose">
+    <h2>Remaining work</h2>
+    <p>
+      The first five contributions are published or released.
+      M-space is implemented and public as <code>ncut_pytorch.mspace</code>, with the results above on point sets.
+      No new experiments are planned before the proposal.
+      Before the defense, M-space will be written up as a paper draft and posted on arXiv.
+    </p>
 
+    <h2 id="publications">Publications</h2>
+    <ol class="pub-list">
+      <li>
+        <span class="pub-step">The bridge</span>
+        <span>Huzheng Yang, James Gee, Jianbo Shi. <a href="https://huzeyann.github.io/mem/" target="_blank">Memory Encoding Model</a>. arXiv:2308.01175, 2023. Winner of the Algonauts 2023 challenge.</span>
+      </li>
+      <li>
+        <span class="pub-step">Layers</span>
+        <span>Huzheng Yang, James Gee, Jianbo Shi. <a href="https://huzeyann.github.io/BrainDecodesDeepNets/" target="_blank">Brain Decodes Deep Nets</a>. CVPR 2024.</span>
+      </li>
+      <li>
+        <span class="pub-step">Channels</span>
+        <span>Huzheng Yang, James Gee, Jianbo Shi. <a href="https://huzeyann.github.io/AlignedCut/" target="_blank">AlignedCut: Visual Concepts Discovery on Brain-Guided Universal Feature Space</a>. arXiv:2406.18344, 2024.</span>
+      </li>
+      <li>
+        <span class="pub-step">Features</span>
+        <span>Huzheng Yang. <a href="https://ncut-pytorch.readthedocs.io/" target="_blank">ncut-pytorch: Normalized Cut and spectral embedding in PyTorch</a>. Open-source library.</span>
+      </li>
+      <li>
+        <span class="pub-step">Vibe Space</span>
+        <span>Huzheng Yang, Katherine Xu, Andrew Lu, Michael D. Grossberg, Yutong Bai, Jianbo Shi. <a href="https://huzeyann.github.io/VibeSpace-webpage/" target="_blank">Vibe Spaces for Creatively Connecting and Expressing Visual Concepts</a>. CVPR 2026.</span>
+      </li>
+      <li>
+        <span class="pub-step">M-space</span>
+        <span>M-space. In preparation.</span>
+      </li>
+    </ol>
+  </div>
+</section>
 
-<script>
-/* The MLP drawn as a function of one graph coordinate of its input (after the sketch on the MLP Cache page).
-   Grey shows how often inputs land at each place. Where they pile up, a stored straight piece replaces the curve. */
-(function () {
-  'use strict';
-  var host = document.getElementById('mlp-sketch');
-  if (!host) return;
-  var SVG = 'http://www.w3.org/2000/svg';
-  function s(tag, attrs, text) {
-    var e = document.createElementNS(SVG, tag);
-    for (var k in attrs) e.setAttribute(k, attrs[k]);
-    if (text != null) e.textContent = text;
-    return e;
-  }
-  var HIT = '#c9500f', HIT_SOFT = 'rgba(201, 80, 15, 0.12)', MISS = '#3a3a3a', DENSITY = '#d9d9d9', RULE = '#bdbdbd';
-  function f(x) { return 0.16 + 0.10 * x + 0.56 * Math.exp(-Math.pow((x - 0.47) / 0.075, 2)) + 1.1 * Math.pow(Math.max(0, x - 0.66), 2); }
-  var REG = [[0.07, 0.25], [0.385, 0.44], [0.50, 0.555]];
-  function dens(x) {
-    return 0.45 + Math.exp(-Math.pow((x - 0.16) / 0.05, 2)) + 0.9 * Math.exp(-Math.pow((x - 0.4125) / 0.02, 2)) + 0.9 * Math.exp(-Math.pow((x - 0.5275) / 0.02, 2));
-  }
-  var YMAX = 0.9, DMAX = 1.45;
-  function region(x) { for (var i = 0; i < REG.length; i++) if (x >= REG[i][0] && x <= REG[i][1]) return REG[i]; return null; }
-  function stored(x, r) { return f(r[0]) + (f(r[1]) - f(r[0])) * (x - r[0]) / (r[1] - r[0]); }
-
-  function build() {
-    var W = Math.max(260, host.clientWidth);
-    var H = Math.round(Math.min(380, Math.max(250, W * 0.56)));
-    var small = W < 520;
-    var m = { l: 30, r: 10, t: 48, b: 34 }, pw = W - m.l - m.r, ph = H - m.t - m.b;
-    function X(x) { return m.l + x * pw; }
-    function Y(v) { return m.t + ph * (1 - v / YMAX); }
-    var svg = s('svg', { viewBox: '0 0 ' + W + ' ' + H, width: W, height: H, role: 'img',
-      'aria-label': 'Sketch: the MLP drawn as a curve over one graph coordinate of its input. Three shaded neighborhoods mark where inputs pile up. In each, a short straight line replaces the curve. Inputs that land in a shaded neighborhood are answered from the stored line. Inputs elsewhere are computed by the original MLP.' });
-    var i, x, d;
-    REG.forEach(function (r) { svg.appendChild(s('rect', { x: X(r[0]), y: m.t, width: X(r[1]) - X(r[0]), height: ph, fill: HIT_SOFT })); });
-    d = 'M' + X(0) + ',' + Y(0);
-    for (i = 0; i <= 240; i++) { x = i / 240; d += 'L' + X(x).toFixed(1) + ',' + (Y(0) - dens(x) / DMAX * ph * 0.13).toFixed(1); }
-    d += 'L' + X(1) + ',' + Y(0) + 'Z';
-    svg.appendChild(s('path', { d: d, fill: DENSITY }));
-    svg.appendChild(s('line', { x1: m.l, x2: m.l, y1: m.t, y2: Y(0), stroke: RULE, 'stroke-width': 1 }));
-    svg.appendChild(s('line', { x1: m.l, x2: X(1), y1: Y(0), y2: Y(0), stroke: RULE, 'stroke-width': 1 }));
-    d = '';
-    for (i = 0; i <= 300; i++) { x = i / 300; d += (i ? 'L' : 'M') + X(x).toFixed(1) + ',' + Y(f(x)).toFixed(1); }
-    svg.appendChild(s('path', { d: d, fill: 'none', stroke: MISS, 'stroke-width': 2.5, 'stroke-linecap': 'round', 'stroke-linejoin': 'round' }));
-    REG.forEach(function (r) {
-      svg.appendChild(s('line', { x1: X(r[0]), y1: Y(f(r[0])), x2: X(r[1]), y2: Y(f(r[1])), stroke: HIT, 'stroke-width': 4.5, 'stroke-linecap': 'round' }));
-    });
-    [0.11, 0.2, 0.415, 0.53, 0.3, 0.8].forEach(function (x) {
-      var r = region(x), color = r ? HIT : MISS, v = r ? stored(x, r) : f(x);
-      svg.appendChild(s('line', { x1: X(x), x2: X(x), y1: Y(0), y2: Y(v), stroke: color, 'stroke-width': 1.5, opacity: 0.45 }));
-      svg.appendChild(s('circle', { cx: X(x), cy: Y(v), r: 5.5, fill: color, stroke: '#fff', 'stroke-width': 2 }));
-    });
-    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 26, 'class': 't-lab' }, 'Familiar neighborhoods'));
-    svg.appendChild(s('text', { x: X(REG[0][0]), y: m.t - 9 }, small ? 'inputs keep landing here' : 'inputs keep landing here, a stored piece answers'));
-    svg.appendChild(s('text', { x: X(1), y: m.t - 26, 'class': 't-lab', 'text-anchor': 'end' }, 'Everywhere else'));
-    svg.appendChild(s('text', { x: X(1), y: m.t - 9, 'text-anchor': 'end' }, small ? 'the full MLP' : 'the full MLP computes'));
-    svg.appendChild(s('text', { x: 12, y: m.t + ph / 2, 'text-anchor': 'middle', transform: 'rotate(-90 12 ' + (m.t + ph / 2) + ')' }, 'MLP output'));
-    svg.appendChild(s('text', { x: m.l, y: H - 10 }, small ? 'Graph coordinate (grey: how often inputs land)' : 'Graph coordinate of the input (grey: how often inputs land there)'));
-    host.replaceChildren(svg);
-  }
-
-  build();
-  var lastW = host.clientWidth;
-  if ('ResizeObserver' in window) {
-    new ResizeObserver(function () {
-      var w = host.clientWidth; if (Math.abs(w - lastW) > 4) { lastW = w; build(); }
-    }).observe(host);
-  }
-})();
-</script>
 
 </body>
 </html>
