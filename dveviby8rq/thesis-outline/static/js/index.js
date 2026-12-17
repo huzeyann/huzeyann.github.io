@@ -80,8 +80,19 @@ document.addEventListener('DOMContentLoaded', function () {
       setAll(!allOpen);
       label();
     });
-    boxes.forEach(function (d) { d.addEventListener('toggle', label); });
   }
+  boxes.forEach(function (d) {
+    d.addEventListener('toggle', function () {
+      label();
+      if (d.open) {
+        Array.prototype.forEach.call(d.querySelectorAll('video'), function (v) {
+          v.muted = true;
+          var p = v.play();
+          if (p && p.catch) p.catch(function () {});
+        });
+      }
+    });
+  });
 
   var before = null;
   window.addEventListener('beforeprint', function () {
